@@ -70,6 +70,18 @@ The slice view shows one segment as you look along the tail. In this view, you s
 10. **Export the data.** Export the measurements as a CSV file. You can open a CSV file in Excel, R or Python.
 11. **Save your design.** Save the configuration as a JSON file. Send this file to your supervisor. The file contains all the tendons, free points and parameters.
 
+**Export MJCF** is not a way to save your work. It downloads the MuJoCo model (an `.xml` file) of the current design, for use in MuJoCo or Python outside the app. The JSON file is enough to save, load and share a design. The PI can build the same model from the JSON file (see below).
+
+## Arrange the screen
+
+- **Resize the panels.** Drag the thin gaps between the panels. The gap above the charts changes the height of the charts and of the 3D view. Double-click a gap to go back to the default size. The browser remembers the sizes.
+- **Use a second monitor.** Click **Open in a new window** at the bottom right of the 3D view. The 3D view moves to its own window, which you can drag to the other monitor. The charts then fill the free space in the main window. Close that window, or click **Bring it back here**, to put the 3D view back. If nothing opens, the browser blocked the pop-up: allow pop-ups for this page and click again.
+
+  **Keep the main window open.** The main window runs the simulation; the separate window only draws it. If you close the main window, the 3D window closes too.
+- **Look inside the tail.** In **Body parameters**, the **3D view** card makes the dermal plates and the central vertebrae see-through. This only changes the picture. It does not change the simulation or the configuration file.
+
+In the charts, yellow is ventral / dorsal bending (pitch, side view), purple is sideways bending (roll, front view) and green is twist (yaw). Tendons keep the colour that you give them.
+
 ## Tendon types
 
 | Type | Behavior |

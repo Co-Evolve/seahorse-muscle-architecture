@@ -8,7 +8,7 @@ import { storage, library, History } from "./store.js";
 import { isActuated } from "./config_tools.js";
 import { ParamsPanel } from "./params_panel.js";
 import { TendonPanel } from "./tendon_panel.js";
-import { AnalysisDock, NMM, MM } from "./analysis.js";
+import { AnalysisDock, NMM, MM, DEFAULT_CHART_HEIGHT } from "./analysis.js";
 import { ExperimentsView } from "./experiments.js";
 import { HelpOverlay } from "./help.js";
 import { meter } from "./plots.js";
@@ -204,7 +204,8 @@ function buildStaticChrome() {
     if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
     clear(themeBtn).append(icon(t === "dark" ? "moon" : t === "light" ? "sun" : "contrast", 16));
     themeBtn.dataset.tip = `Colour theme: ${t === "auto" ? "follows your computer" : t}. Click to change.`;
-    viewer?.setOptions?.({ background: viewportBackground() });
+    try { popout?.setTheme(t); } catch (e) { console.error(e); }
+    eachViewer((v) => v.setOptions?.({ background: viewportBackground() }));
   };
   themeBtn.addEventListener("click", () => {
     const order = ["auto", "light", "dark"];
@@ -277,13 +278,22 @@ function buildPanels() {
     cam.querySelectorAll(".seg-btn").forEach((b) => { b.dataset.tip = `Look at the tail from the ${b.dataset.value}`; });
     $("viewport-status").append(cam);
   }
+  if (viewer && !state.stand.viewer) {
+    $("viewport-status").append(
+      h("button", { class: "btn btn-small cam-switch popout-btn", tip: "Show the 3D view in its own window, for example on a second monitor", onClick: openPopout }, icon("layers", 14), "Open in a new window"),
+      h("div", { class: "popout-note" }, "The 3D view is open in a separate window.",
+        h("button", { class: "btn btn-small cam-switch dock-back-btn", onClick: () => closePopout() }, "Bring it back here")));
+  }
+  buildViewPanel();
 
-  analysis = new AnalysisDock($("analysis-dock"));
+  // legends and the moment-arm table change the dock height per tab: re-fit so the 3D view keeps its minimum
+  analysis = new AnalysisDock($("analysis-dock"), { chartHeight: layout().dockH ?? DEFAULT_CHART_HEIGHT, onTab: () => state.refitLayout?.() });
+  setupLayout();
   buildSimControls();
   experiments = new ExperimentsView($("view-experiments"), {
     getConfig: () => state.config,
     createSim: (cfg) => createSim(simulatable(cfg).config),
-    createViewer: (el) => new state.mods.Viewer3D(el, viewerOptions()),
+    createViewer: (el) => trackViewer(new state.mods.Viewer3D(el, viewerOptions())),
     listPresets, fetchPreset, attachMenu,
     parseConfigText: (text) => parseConfigText(text),
     normalise: (c) => H.normalise(c),
@@ -295,7 +305,203 @@ function viewportBackground() {
   const v = getComputedStyle(document.documentElement).getPropertyValue("--viewport-bg").trim();
   return v || "#0e2a31";
 }
-function viewerOptions() { return { background: viewportBackground(), showSites: true, showStruts: true, plateOpacity: 0.55 }; }
+const VIEW_OPACITY = {
+  plateOpacity: { label: "Dermal plates", def: 0.55, tip: "How see-through the bony dermal plates are in the 3D view. 0 % hides them." },
+  vertebraOpacity: { label: "Central vertebrae", def: 1, tip: "How see-through the central vertebrae (with their ball bearings and strut connectors) are in the 3D view. 0 % hides them." },
+};
+function viewOpacity(key) {
+  const v = Number(storage.get(`view.${key}`, VIEW_OPACITY[key].def));
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : VIEW_OPACITY[key].def;
+}
+function viewerOptions() {
+  return { background: viewportBackground(), showSites: true, showStruts: true,
+    plateOpacity: viewOpacity("plateOpacity"), vertebraOpacity: viewOpacity("vertebraOpacity") };
+}
+
+// Every live 3D view: the main one, the experiment views and the pop-out window.
+const extraViewers = new Set();
+function trackViewer(v) {
+  extraViewers.add(v);
+  const dispose = v.dispose.bind(v);
+  v.dispose = () => { extraViewers.delete(v); dispose(); };
+  return v;
+}
+function eachViewer(fn) {
+  for (const v of [viewer, popout?.viewer, ...extraViewers]) {
+    if (!v) continue;
+    try { fn(v); } catch (e) { console.error(e); }
+  }
+}
+
+/** "3D view" card in the Body parameters tab: display-only settings, kept in this browser (not in the configuration). */
+function buildViewPanel() {
+  const el = $("view-panel");
+  if (!el) return;
+  clear(el);
+  const rows = Object.entries(VIEW_OPACITY).map(([key, d]) => {
+    const id = `view-${key}`;
+    const slider = h("input", { type: "range", id, min: 0, max: 100, step: 1, "aria-label": `${d.label} opacity` });
+    const out = h("output", { class: "num-out", for: id });
+    const reset = h("button", { class: "icon-btn reset-btn", tip: `Reset to ${Math.round(d.def * 100)} %`, "aria-label": `Reset ${d.label} opacity` }, icon("reset", 14));
+    const row = h("div", { class: "param-row" },
+      h("label", { class: "param-label", for: id, tip: d.tip }, h("span", { class: "changed-dot", "aria-hidden": "true" }), d.label, h("span", { class: "unit" }, "opacity")),
+      h("div", { class: "param-inputs" }, slider, out, reset));
+    const show = (v) => {
+      const pct = Math.round(v * 100);
+      slider.value = pct; slider.style.setProperty("--fill", `${pct}%`);
+      out.textContent = `${pct} %`;
+      row.classList.toggle("changed", Math.abs(v - d.def) > 1e-6);
+      reset.disabled = Math.abs(v - d.def) <= 1e-6;
+    };
+    const apply = (v) => { storage.set(`view.${key}`, v); show(v); eachViewer((vw) => vw.setOptions?.({ [key]: v })); };
+    slider.addEventListener("input", () => apply(Number(slider.value) / 100));
+    reset.addEventListener("click", () => apply(d.def));
+    show(viewOpacity(key));
+    return row;
+  });
+  el.append(h("header", { class: "card-head" }, h("h2", { class: "card-title" }, "3D view"), h("span", { class: "card-sub" }, "display only")),
+    h("p", { class: "panel-intro" }, "Make parts of the tail see-through to look inside. This only changes the picture, not the simulation, and is not saved in the configuration file."),
+    h("div", { class: "params view-opts" }, ...rows));
+}
+
+// ------------------------------------------------------------------ resizable layout
+// Gutters between the three columns and above the chart dock. Sizes are remembered in this browser;
+// double-click a gutter to go back to the default size.
+const LAYOUT_LIMITS = { left: [260, 640], right: [260, 560], dockH: [110, 900], centerMin: 320 };
+function layout() { const l = storage.get("layout", {}); return l && typeof l === "object" ? l : {}; }
+function saveLayout(patch) {
+  const l = { ...layout(), ...patch };
+  for (const k of Object.keys(l)) if (l[k] === undefined) delete l[k];
+  storage.set("layout", l);
+}
+
+function setupLayout() {
+  const grid = $("view-design");
+  const applyCols = () => {
+    const l = layout();
+    for (const side of ["left", "right"]) {
+      if (Number.isFinite(l[side])) grid.style.setProperty(`--${side}-w`, `${Math.round(l[side])}px`);
+      else grid.style.removeProperty(`--${side}-w`);
+    }
+  };
+  applyCols();
+  // the grid track itself (the column boxes are a few px wider because of their scrollbar margin)
+  const colWidth = (side) => {
+    const t = getComputedStyle(grid).gridTemplateColumns.split(" ").map(parseFloat);
+    return side === "left" ? t[0] : t[t.length - 1];
+  };
+  const clampCol = (side, w) => {
+    const other = colWidth(side === "left" ? "right" : "left");
+    const max = Math.min(LAYOUT_LIMITS[side][1], grid.clientWidth - other - 2 * 12 - 24 - LAYOUT_LIMITS.centerMin);
+    return Math.round(Math.max(LAYOUT_LIMITS[side][0], Math.min(max, w)));
+  };
+  for (const side of ["left", "right"]) {
+    const g = $(`gutter-${side}`);
+    const set = (w) => { grid.style.setProperty(`--${side}-w`, `${clampCol(side, w)}px`); };
+    dragGutter(g, "col", {
+      start: () => colWidth(side),
+      move: (w0, dx) => set(side === "left" ? w0 + dx : w0 - dx),
+      end: () => saveLayout({ [side]: colWidth(side) }),
+      reset: () => { saveLayout({ [side]: undefined }); applyCols(); },
+      key: (dir) => { set(colWidth(side) + (side === "left" ? dir : -dir) * 20); saveLayout({ [side]: colWidth(side) }); },
+    });
+  }
+  // chart dock height: the charts get taller, the 3D view gets smaller (or the other way round)
+  const center = grid.querySelector(".col-center");
+  const fitDock = (want) => {
+    analysis.setChartHeight(Math.round(Math.max(LAYOUT_LIMITS.dockH[0], Math.min(LAYOUT_LIMITS.dockH[1], want))));
+    // never push the 3D view below its minimum height: shrink the charts until the column fits
+    const over = center.scrollHeight - center.clientHeight;
+    if (over > 0) analysis.setChartHeight(Math.max(LAYOUT_LIMITS.dockH[0], analysis.chartH - over));
+  };
+  dragGutter($("gutter-dock"), "row", {
+    start: () => analysis.chartH,
+    move: (h0, dx, dy) => fitDock(h0 - dy),
+    end: () => { if (!popout) saveLayout({ dockH: analysis.chartH }); },
+    reset: () => { if (!popout) saveLayout({ dockH: undefined }); fitDock(DEFAULT_CHART_HEIGHT); },
+    key: (dir) => { fitDock(analysis.chartH - dir * 20); if (!popout) saveLayout({ dockH: analysis.chartH }); },
+  });
+  // a stored size can be too big for a smaller window: shrink to fit (without forgetting the preference)
+  const refit = debounce(() => {
+    if (state.view !== "design" || $("view-design").hidden) return;
+    // with the 3D view in its own window, the charts take all the room of the centre column
+    fitDock(popout ? LAYOUT_LIMITS.dockH[1] : (layout().dockH ?? DEFAULT_CHART_HEIGHT));
+    for (const side of ["left", "right"]) if (Number.isFinite(layout()[side])) grid.style.setProperty(`--${side}-w`, `${clampCol(side, layout()[side])}px`);
+  }, 120);
+  window.addEventListener("resize", refit);
+  state.refitLayout = refit;
+  requestAnimationFrame(() => refit.flush());
+}
+
+/** Pointer + keyboard dragging of one gutter. `axis` is "col" (drag left/right) or "row" (up/down). */
+function dragGutter(g, axis, { start, move, end, reset, key }) {
+  if (!g) return;
+  g.dataset.tip = "Drag to resize. Double-click to go back to the default size.";
+  g.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const x0 = e.clientX, y0 = e.clientY, v0 = start();
+    g.setPointerCapture(e.pointerId);
+    g.classList.add("dragging");
+    document.body.classList.add("resizing", `resizing-${axis}`);
+    const onMove = (ev) => move(v0, ev.clientX - x0, ev.clientY - y0);
+    const onUp = () => {
+      g.removeEventListener("pointermove", onMove);
+      g.removeEventListener("pointerup", onUp);
+      g.removeEventListener("pointercancel", onUp);
+      g.classList.remove("dragging");
+      document.body.classList.remove("resizing", `resizing-${axis}`);
+      end();
+    };
+    g.addEventListener("pointermove", onMove);
+    g.addEventListener("pointerup", onUp);
+    g.addEventListener("pointercancel", onUp);
+  });
+  g.addEventListener("dblclick", reset);
+  g.addEventListener("keydown", (e) => {
+    const k = { col: { ArrowLeft: -1, ArrowRight: 1 }, row: { ArrowUp: -1, ArrowDown: 1 } }[axis][e.key];
+    if (k) { e.preventDefault(); key(k); }
+  });
+}
+
+// ------------------------------------------------------------------ 3D view in its own window
+// popout.html registers itself through state.popout.attach(); the main window keeps running the
+// simulation and pushes simulations, highlight, theme and view options into the window's viewer.
+let popout = null; // {window, viewer, setTheme}
+function openPopout() {
+  if (popout && !popout.window.closed) { popout.window.focus(); return; }
+  const w = window.open("popout.html", "seahorse-muscle-playground-3d", "popup,width=960,height=820");
+  if (!w) toast("Your browser blocked the new window. Allow pop-ups for this page, then try again.", "error", 8000);
+}
+function closePopout() {
+  const p = popout;
+  undockPopout();
+  try { if (p && !p.window.closed) p.window.close(); } catch (e) { console.error(e); }
+}
+function undockPopout() {
+  if (!popout) return;
+  popout = null;
+  $("viewport").classList.remove("popped");
+  state.refitLayout?.(); // timer based, so it also runs while this window is in the background
+  requestAnimationFrame(() => { try { viewer?.resize?.(); viewer?.update?.(); } catch (e) { console.error(e); } });
+}
+state.popout = {
+  viewerOptions: () => viewerOptions(),
+  attach({ window: w, viewer: v, setTheme }) {
+    if (popout && popout.window !== w) closePopout();
+    popout = { window: w, viewer: v, setTheme };
+    $("viewport").classList.add("popped");
+    try { setTheme(storage.get("theme", "auto")); } catch (e) { console.error(e); }
+    try {
+      if (state.sim) v.setSimulation(state.sim, { refitCamera: true });
+      v.setTendonHighlight(state.selected);
+    } catch (e) { console.error(e); }
+    state.refitLayout?.();
+  },
+  detach(w) { if (popout && popout.window === w) undockPopout(); },
+  drive: () => drive(),
+};
+window.addEventListener("pagehide", () => { try { popout?.window.close(); } catch { /* ignore */ } });
 
 function buildSegmentPicker() {
   const el = $("segment-picker");
@@ -381,6 +587,7 @@ function selectTendon(name, oldName = null, { fromEditor = false } = {}) {
   state.selected = name;
   try { if (!fromEditor) slice?.setActiveTendon(name); } catch (e) { console.error(e); }
   try { viewer?.setTendonHighlight(name); } catch (e) { console.error(e); }
+  try { popout?.viewer.setTendonHighlight(name); } catch (e) { console.error(e); }
   tendonPanel.render(state.config, state.selected, state.issues);
   $("props-card").hidden = !state.selected;
   updateSegmentPicker();
@@ -517,6 +724,9 @@ async function rebuild() {
   const refit = !old || orientation !== state.lastOrientation;
   state.lastOrientation = orientation;
   try { viewer?.setSimulation(sim, { refitCamera: refit }); viewer?.setTendonHighlight(state.selected); } catch (e) { console.error(e); banner("viewer", "error", `The 3D view failed: ${e.message}`); }
+  if (popout) {
+    try { popout.viewer.setSimulation(sim, { refitCamera: refit }); popout.viewer.setTendonHighlight(state.selected); } catch (e) { console.error(e); banner("viewer", "error", `The 3D view in the other window failed: ${e.message}`); }
+  }
   analysis.setSimulation(sim);
   if (old) { try { old.dispose(); } catch (e) { console.error(e); } }
   setStatusBuilding(false);
@@ -524,6 +734,7 @@ async function rebuild() {
   renderActivationPanel();
   renderIssueBanner();
   state.lastMeasure = null;
+  state.refitLayout?.(); // a different number of tendons changes the legends and the moment-arm table
 }
 
 function setStatusBuilding(on) {
@@ -723,9 +934,21 @@ function updateClock(m) {
 }
 
 // ------------------------------------------------------------------ main loop
-let lastFrame = performance.now(), lastMeasure = 0, lastChart = 0;
+let lastFrame = performance.now(), lastMeasure = 0, lastChart = 0, lastRaf = 0;
 let rateAcc = { sim: 0, wall: 0 };
 function frame(now) {
+  lastRaf = performance.now();
+  tick(now);
+  requestAnimationFrame(frame);
+}
+/** Called every frame by the pop-out window: browsers pause requestAnimationFrame in a minimised or
+ *  background main window, so the pop-out then keeps the simulation going. */
+function drive() {
+  const now = performance.now();
+  if (now - lastRaf > 150 && now - lastFrame > 8) tick(now);
+}
+function tick(now) {
+  if (popout && popout.window.closed) undockPopout();
   const dtReal = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;
   const sim = state.sim;
@@ -751,7 +974,7 @@ function frame(now) {
         banner("step", "error", "The simulation became unstable (numbers grew too large).", "Make the time step smaller in Body parameters, then press Reset.");
       }
     }
-    try { viewer?.update(); } catch (e) { console.error(e); }
+    if (!popout) { try { viewer?.update(); } catch (e) { console.error(e); } }
     if (now - lastMeasure > 66) {
       lastMeasure = now;
       try {
@@ -764,7 +987,6 @@ function frame(now) {
       } catch (e) { console.error(e); }
     }
   }
-  requestAnimationFrame(frame);
 }
 
 // ------------------------------------------------------------------ views
@@ -774,7 +996,7 @@ function setView(v) {
   $("view-design").hidden = v !== "design";
   $("view-experiments").hidden = v !== "experiments";
   if (v === "experiments") experiments.refresh(); else experiments.onHide();
-  if (v === "design") { lastFrame = performance.now(); requestAnimationFrame(() => viewer?.resize?.()); }
+  if (v === "design") { lastFrame = performance.now(); requestAnimationFrame(() => { viewer?.resize?.(); state.refitLayout?.(); }); }
 }
 
 boot().catch((e) => {

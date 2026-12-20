@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D view · Seahorse muscle playground</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 4c8 0 14 5 14 12 0 5-4 9-8 9-3.5 0-6-2.4-6-5.5S11.4 14 14 14c2 0 3.5 1.4 3.5 3.2' fill='none' stroke='%230b7285' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // same saved theme as the main window, applied before first paint
+    try { const t = JSON.parse(localStorage.getItem("tendon-designer.theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="module" src="js/popout.js"></script>
+</head>
+<!-- The 3D view of the playground in its own window (for a second monitor). It is opened by the
+     "Open in a new window" button over the 3D view and shows the simulation of that window. -->
+<body class="popout-body">
+  <div class="viewport popout-viewport" id="viewport">
+    <div id="viewer3d" class="viewer-host"></div>
+    <div class="viewport-overlay">
+      <div id="popout-msg" class="banners"></div>
+      <div class="viewport-status" id="viewport-status"></div>
+    </div>
+  </div>
+</body>
+</html>

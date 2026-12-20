@@ -10,10 +10,15 @@ export const NMM = 1000; // N·m -> N·mm
 export const MM = 1000;  // m -> mm
 const AXIS_LABEL = { pitch: "Pitch (ventral / dorsal)", roll: "Roll (sideways)", yaw: "Yaw (twist)" };
 const AXIS_SHORT = { pitch: "pitch", roll: "roll", yaw: "yaw" };
+// Bending-direction colours (app.css): pitch / ventral-dorsal / side view = yellow,
+// roll / dextral-sinistral / front view = purple, yaw = green. Not red or blue, which read as left / right.
+const AXIS_COLOR = { pitch: "var(--c-pitch)", roll: "var(--c-roll)", yaw: "var(--c-yaw)" };
+export const DEFAULT_CHART_HEIGHT = 196;
 
 export class AnalysisDock {
-  constructor(el, { onTab } = {}) {
+  constructor(el, { onTab, chartHeight = DEFAULT_CHART_HEIGHT } = {}) {
     this.el = el;
+    this.chartH = chartHeight; // px, plot height of every chart (dragged with the gutter above the dock)
     this.tab = "bending";
     this.axis = "pitch";
     this.joint = null; // segment index for the "over time" torque chart (null = auto)
@@ -45,7 +50,7 @@ export class AnalysisDock {
     const sideBox = h("div", { class: "dock-chart shape" });
     const frontBox = h("div", { class: "dock-chart shape" });
     this.pBend.append(curvBox, sideBox, frontBox);
-    const H = 196;
+    const H = () => this.chartH;
     this.curv = new BarChart(curvBox, { title: "Curvature profile", subtitle: "Bend of each joint relative to the segment before it", height: H,
       yLabel: "angle (°)", xLabel: "segment", categoryName: "Segment ", valueFmt: (v) => `${v.toFixed(1)}°`, minYSpan: 2 });
     this.side = new LineChart(sideBox, { title: "Side view", subtitle: "ventral ← → dorsal, as in 3D", height: H, equalAspect: true, hover: "nearest",
@@ -75,7 +80,14 @@ export class AnalysisDock {
     this.tTorque = new LineChart(t3, { title: "Joint torque", subtitle: "", height: H, margin: tm, xLabel: "time (s)", yLabel: "N·mm",
       valueFmt: (v) => `${v.toFixed(2)} N·mm`, hoverXFmt: (v) => `${v.toFixed(2)} s`, includeZero: true, minYSpan: 0.2 });
     this.el.append(this.head, this.pBend, this.pTorque, this.pTime);
+    this.charts = [this.curv, this.side, this.front, this.tq, this.tTip, this.tForce, this.tTorque];
     this._showTab();
+  }
+  /** Change the height of the charts (px) and redraw them. */
+  setChartHeight(px) {
+    if (!Number.isFinite(px) || px === this.chartH) return;
+    this.chartH = px;
+    for (const c of this.charts) c.render();
   }
   _showTab() {
     this.pBend.hidden = this.tab !== "bending";
@@ -129,8 +141,8 @@ export class AnalysisDock {
   _renderBending(m) {
     const cats = m.segments.map((s) => String(s.index));
     this.curv.setData({ categories: cats, series: [
-      { id: "ventral", label: "Ventral (+) / dorsal (−)", color: SERIES[0], values: m.segments.map((s) => s.ventral) },
-      { id: "lateral", label: "Dextral (+) / sinistral (−)", color: SERIES[1], values: m.segments.map((s) => s.lateral) },
+      { id: "ventral", label: "Ventral (+) / dorsal (−)", color: AXIS_COLOR.pitch, values: m.segments.map((s) => s.ventral) },
+      { id: "lateral", label: "Dextral (+) / sinistral (−)", color: AXIS_COLOR.roll, values: m.segments.map((s) => s.lateral) },
     ] });
     const pts = [[0, 0, 0], ...m.segments.map((s) => s.pos)];
     const hanging = this.sim?.config?.params?.orientation === "hanging";
@@ -140,11 +152,11 @@ export class AnalysisDock {
     const rest = this.rest || [];
     this.side.setSeries([
       { id: "rest", label: "Rest pose", color: "var(--chart-muted)", points: rest.map(toXZ), width: 1.5, noHover: true },
-      { id: "now", label: "Now", color: SERIES[0], points: pts.map(toXZ), markers: true },
+      { id: "now", label: "Now", color: AXIS_COLOR.pitch, points: pts.map(toXZ), markers: true },
     ]);
     this.front.setSeries([
       { id: "rest", label: "Rest pose", color: "var(--chart-muted)", points: rest.map(toYZ), width: 1.5, noHover: true },
-      { id: "now", label: "Now", color: SERIES[1], points: pts.map(toYZ), markers: true },
+      { id: "now", label: "Now", color: AXIS_COLOR.roll, points: pts.map(toYZ), markers: true },
     ]);
   }
 
@@ -176,8 +188,8 @@ export class AnalysisDock {
     const b = this.buf;
     const tend = this.sim?.tendons || [];
     this.tTip.setSeries([
-      { id: "v", label: "Ventral", color: SERIES[0], points: b.map((r) => [r.time, r.ventral]) },
-      { id: "l", label: "Lateral (dextral +)", color: SERIES[1], points: b.map((r) => [r.time, r.lateral]) },
+      { id: "v", label: "Ventral", color: AXIS_COLOR.pitch, points: b.map((r) => [r.time, r.ventral]) },
+      { id: "l", label: "Lateral (dextral +)", color: AXIS_COLOR.roll, points: b.map((r) => [r.time, r.lateral]) },
     ]);
     const fs = [];
     tend.forEach((t, i) => {
@@ -196,7 +208,7 @@ export class AnalysisDock {
     const sub = this.tTorque.root.querySelector(".chart-sub");
     if (sub) sub.textContent = `Joint at segment ${j}${this.joint === null ? " (most loaded now)" : ""}, all tendons`;
     this.tTorque.setSeries(k < 0 ? [] : ["pitch", "roll", "yaw"].map((ax, a) => ({
-      id: ax, label: AXIS_SHORT[ax], color: SERIES[a], points: b.map((r) => [r.time, (r.torque[k]?.[a] ?? 0) * NMM]),
+      id: ax, label: AXIS_SHORT[ax], color: AXIS_COLOR[ax], points: b.map((r) => [r.time, (r.torque[k]?.[a] ?? 0) * NMM]),
     })));
   }
 }

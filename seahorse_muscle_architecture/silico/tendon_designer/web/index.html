@@ -63,9 +63,11 @@
         </section>
       </div>
       <div class="left-pane" id="pane-body" hidden>
+        <section class="card" id="view-panel"></section>
         <section class="card"><div id="params-panel"></div></section>
       </div>
     </aside>
+    <div class="gutter gutter-col" id="gutter-left" role="separator" aria-orientation="vertical" aria-label="Resize the left panel" tabindex="0"></div>
 
     <section class="col col-center" aria-label="Simulation view">
       <div class="viewport card" id="viewport">
@@ -81,8 +83,10 @@
           </div>
         </div>
       </div>
+      <div class="gutter gutter-row" id="gutter-dock" role="separator" aria-orientation="horizontal" aria-label="Resize the charts below the 3D view" tabindex="0"></div>
       <div class="dock card" id="analysis-dock" aria-label="Live measurements"></div>
     </section>
+    <div class="gutter gutter-col" id="gutter-right" role="separator" aria-orientation="vertical" aria-label="Resize the right panel" tabindex="0"></div>
 
     <aside class="col col-right" aria-label="Simulation controls and measurements">
       <section class="card" id="sim-controls"></section>

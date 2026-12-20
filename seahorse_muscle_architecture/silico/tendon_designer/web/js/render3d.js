@@ -18,6 +18,8 @@ const DEFAULTS = {
   showSites: false,
   showStruts: true,
   plateOpacity: 1.0,
+  /** opacity multiplier for the central vertebrae (vertebra, ball bearing, strut connectors) */
+  vertebraOpacity: 1.0,
   /** minimum drawn radius of user tendons (m); MuJoCo widths are often tiny */
   tendonMinRadius: 0.0007,
   /** radius multiplier for the highlighted tendon */
@@ -25,6 +27,7 @@ const DEFAULTS = {
 };
 
 const PLATE_GEOM = /^segment_\d+_plate_\d+_/;
+const VERTEBRA_GEOM = /^segment_\d+_vertebrae_/;
 const STRUT_TENDON = /^segment_\d+_vertebral_/;
 
 // mjtGeom
@@ -56,7 +59,7 @@ const _c = new THREE.Color();
 export class Viewer3D {
   /**
    * @param {HTMLElement} container  element to fill (the canvas is appended to it)
-   * @param {object} [options]  {background, showSites, showStruts, plateOpacity, tendonMinRadius, highlightScale}
+   * @param {object} [options]  {background, showSites, showStruts, plateOpacity, vertebraOpacity, tendonMinRadius, highlightScale}
    */
   constructor(container, options = {}) {
     this.container = container;
@@ -131,7 +134,10 @@ export class Viewer3D {
       let g = byHash.get(key);
       if (!g) {
         g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.BufferAttribute(mv.slice(v0, v1), 3));
+        // Copy into this realm's Float32Array (not mv.slice): the viewer can run in a pop-out
+        // window while the model lives in the main window, and three.js picks the WebGL type
+        // with `instanceof`, which fails for typed arrays from another window.
+        g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(mv.subarray(v0, v1)), 3));
         const idx = vnum[id] < 65536 ? new Uint16Array(f1 - f0) : new Uint32Array(f1 - f0);
         idx.set(mf.subarray(f0, f1));
         g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -154,7 +160,8 @@ export class Viewer3D {
         const k = gmat[i] * 4; r = matRgba[k]; g = matRgba[k + 1]; b = matRgba[k + 2]; a = matRgba[k + 3];
       }
       if (a === 0) continue;
-      const isPlate = PLATE_GEOM.test(name(OBJ_GEOM, i));
+      const gname = name(OBJ_GEOM, i);
+      const part = PLATE_GEOM.test(gname) ? "plate" : VERTEBRA_GEOM.test(gname) ? "vertebra" : "other";
       let geometry;
       const s0 = gsize[3 * i], s1 = gsize[3 * i + 1], s2 = gsize[3 * i + 2];
       switch (gtype[i]) {
@@ -167,7 +174,7 @@ export class Viewer3D {
         case GEOM.PLANE: geometry = this._prim(new THREE.PlaneGeometry(2 * (s0 || 1), 2 * (s1 || 1))); break;
         default: continue; // hfield / sdf / flex not used by this model
       }
-      const material = this._material(r, g, b, a, isPlate, gtype[i] === GEOM.MESH);
+      const material = this._material(r, g, b, a, part, gtype[i] === GEOM.MESH);
       const obj = new THREE.Mesh(geometry, material);
       obj.matrixAutoUpdate = false;
       obj.userData.geomId = i;
@@ -223,15 +230,15 @@ export class Viewer3D {
   _prim(geometry) { this._disposables.push(geometry); return geometry; }
   _basic(material) { this._disposables.push(material); return material; }
 
-  _material(r, g, b, a, isPlate, isMesh) {
-    const key = `${r},${g},${b},${a},${isPlate}`;
+  _material(r, g, b, a, part, isMesh) {
+    const key = `${r},${g},${b},${a},${part}`;
     let mat = this._materials.get(key);
     if (!mat) {
       mat = new THREE.MeshStandardMaterial({
         roughness: 0.65, metalness: 0.0, flatShading: isMesh,
       });
       mat.color.setRGB(r, g, b, THREE.SRGBColorSpace);
-      mat.userData = { baseOpacity: a, isPlate };
+      mat.userData = { baseOpacity: a, part };
       this._materials.set(key, mat);
       this._disposables.push(mat);
     }
@@ -252,7 +259,8 @@ export class Viewer3D {
   _applyVisibility() {
     const o = this.options;
     for (const mat of this._materials.values()) {
-      const op = mat.userData.baseOpacity * (mat.userData.isPlate ? o.plateOpacity : 1);
+      const part = mat.userData.part;
+      const op = mat.userData.baseOpacity * (part === "plate" ? o.plateOpacity : part === "vertebra" ? o.vertebraOpacity : 1);
       const transparent = op < 0.999;
       mat.opacity = op;
       mat.transparent = transparent;
