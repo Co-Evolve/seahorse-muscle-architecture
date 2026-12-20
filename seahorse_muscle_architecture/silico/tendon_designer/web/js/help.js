@@ -75,6 +75,7 @@ const SECTIONS = [
         h("li", {}, h("b", {}, "Excursion"), ": how much shorter a tendon became (mm). ", h("b", {}, "Strain"), " = excursion divided by the rest length."),
         h("li", {}, h("b", {}, "Work"), ": energy the tendon delivered while shortening (millijoule)."),
         h("li", {}, h("b", {}, "Joint torque"), " (N·mm): the turning effect of the tendons on each joint. The Torques view shows how much each tendon contributes; positive and negative shares stack up and down.")),
+      h("p", {}, "Colours of the bending directions: ", h("b", {}, "yellow"), " = ventral / dorsal (pitch, side view), ", h("b", {}, "purple"), " = sideways, dextral / sinistral (roll, front view), ", h("b", {}, "green"), " = twist (yaw). Tendons keep their own colour."),
     ],
   },
   {
@@ -89,6 +90,15 @@ const SECTIONS = [
     id: "body", title: "Body parameters",
     body: () => [
       h("p", {}, "The ", h("b", {}, "Body"), " tab in the left panel changes the material of the tail. ", h("b", {}, "Stiffness"), " is how strongly a part springs back (like a stronger spring). ", h("b", {}, "Damping"), " is how much it resists fast movement (like moving through honey): it slows the motion but does not change the final shape. Hover any label for an explanation and its unit."),
+      h("p", {}, "The ", h("b", {}, "3D view"), " card at the top of that tab makes the dermal plates or the central vertebrae see-through, so you can look inside the tail. It only changes the picture, not the simulation, and it is not stored in your configuration file."),
+    ],
+  },
+  {
+    id: "layout", title: "Arrange the screen",
+    body: () => [
+      h("p", {}, "Drag the thin gaps between the panels to make a panel wider or narrower. Drag the gap above the charts to make the charts taller and the 3D view smaller (or the other way round). Double-click a gap to go back to the default size. The app remembers the sizes in this browser."),
+      h("p", {}, h("b", {}, "Open in a new window"), " (bottom right of the 3D view) moves the 3D view to its own window. Drag that window to a second monitor. The charts then use the free space in the main window. Close that window, or press ", h("b", {}, "Bring it back here"), ", to put the 3D view back."),
+      h("p", {}, "Keep the main window open while you use the separate 3D window: it runs the simulation."),
     ],
   },
   {
@@ -103,7 +113,7 @@ const SECTIONS = [
     id: "save", title: "Saving your work",
     body: () => [
       h("p", {}, "The app remembers your current design in this browser automatically. To keep a design for good, use ", h("b", {}, "Save → Download file"), " (a small .json file). ", h("b", {}, "Save to my library"), " keeps it in this browser so you can pick it as B in a comparison."),
-      h("p", {}, h("b", {}, "Export MJCF"), " downloads the MuJoCo model file of the current design (the 3D mesh files are in the ", h("code", {}, "web/model/"), " folder)."),
+      h("p", {}, h("b", {}, "Export MJCF"), " downloads the MuJoCo model file (.xml) of the current design, for use in MuJoCo or Python outside this app. You do not need it to save or share your work: the .json file is enough. (The XML needs the 3D mesh files from the ", h("code", {}, "web/model/"), " folder next to it.)"),
       h("p", { class: "shortcuts" }, h("kbd", {}, "Space"), " play / pause · ", h("kbd", {}, "Ctrl"), "+", h("kbd", {}, "Z"), " undo · ", h("kbd", {}, "Ctrl"), "+", h("kbd", {}, "Shift"), "+", h("kbd", {}, "Z"), " redo · ", h("kbd", {}, "?"), " this help"),
       h("p", {}, h("a", { href: "README.md", target: "_blank", rel: "noopener" }, "Open the full student guide"), "."),
     ],

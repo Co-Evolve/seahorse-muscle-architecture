@@ -9,6 +9,9 @@
  *   --font-sans --font-serif --font-mono
  *   --viewport-bg, chart: --chart-grid --chart-axis --chart-muted --series-1..8
  *   anatomy: --ventral --dorsal --sinistral --dextral
+ *   bending axes in the charts: --c-pitch (ventral / dorsal, side view; yellow),
+ *     --c-roll (dextral / sinistral, front view; purple), --c-yaw (twist; green).
+ *     Kept apart from red and blue, which students read as left / right.
  */
 
 :root {
@@ -47,6 +50,7 @@
   --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
   --series-5: #e87ba4; --series-6: #008300; --series-7: #4a3aa7; --series-8: #e34948;
   --ventral: #2a78d6; --dorsal: #eb6834; --sinistral: #1baf7a; --dextral: #eda100;
+  --c-pitch: #e0a800; --c-roll: #8b3fd1; --c-yaw: #1baf7a;
   --ink: var(--text);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -83,6 +87,7 @@
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
     --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
     --ventral: #3987e5; --dorsal: #d95926; --sinistral: #199e70; --dextral: #c98500;
+    --c-pitch: #f2c230; --c-roll: #b287f2; --c-yaw: #199e70;
   }
 }
 :root[data-theme="dark"] {
@@ -115,6 +120,7 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
   --ventral: #3987e5; --dorsal: #d95926; --sinistral: #199e70; --dextral: #c98500;
+  --c-pitch: #f2c230; --c-roll: #b287f2; --c-yaw: #199e70;
 }
 
 /* ------------------------------------------------------------------ base */
@@ -292,13 +298,29 @@ input[type="range"]:disabled { opacity: .4; cursor: default; }
 }
 .view-design {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 284px;
+  /* the column widths are dragged with the gutters (app.js, setupLayout) */
+  grid-template-columns: var(--left-w, 300px) 12px minmax(0, 1fr) 12px var(--right-w, 284px);
+  column-gap: 0;
 }
 .col { min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .col-left, .col-right { overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; padding-right: 2px; margin-right: -4px; }
 .col-left::-webkit-scrollbar, .col-right::-webkit-scrollbar, .exp-left::-webkit-scrollbar, .exp-right::-webkit-scrollbar { width: 8px; }
 .col-left::-webkit-scrollbar-thumb, .col-right::-webkit-scrollbar-thumb, .exp-left::-webkit-scrollbar-thumb, .exp-right::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; border: 2px solid var(--bg); }
-.col-center { min-height: 0; }
+.col-center { min-height: 0; gap: 0; }
+
+/* drag handles between the panels */
+.gutter { position: relative; z-index: 2; touch-action: none; outline: none; }
+.gutter::after { content: ""; position: absolute; border-radius: 999px; background: transparent; transition: background .15s; }
+.gutter-col { cursor: col-resize; }
+.gutter-col::after { top: 50%; left: 50%; width: 4px; height: 44px; margin: -22px 0 0 -2px; }
+.gutter-row { cursor: row-resize; flex: none; height: 12px; }
+.gutter-row::after { top: 50%; left: 50%; height: 4px; width: 44px; margin: -2px 0 0 -22px; }
+.gutter:hover::after, .gutter:focus-visible::after { background: var(--border-strong); }
+.gutter.dragging::after { background: var(--accent); }
+body.resizing { user-select: none; -webkit-user-select: none; }
+body.resizing-col, body.resizing-col * { cursor: col-resize !important; }
+body.resizing-row, body.resizing-row * { cursor: row-resize !important; }
+body.resizing iframe, body.resizing canvas { pointer-events: none; }
 .left-tabs .segmented { display: flex; }
 .left-tabs .seg-btn { flex: 1; justify-content: center; }
 .left-pane { display: flex; flex-direction: column; gap: 12px; }
@@ -714,7 +736,7 @@ input[type="range"]:disabled { opacity: .4; cursor: default; }
 /* ------------------------------------------------------------------ narrow screens */
 @media (max-width: 1100px) {
   .brand-name { display: none; }
-  .view-design { grid-template-columns: 280px minmax(0, 1fr) 260px; }
+  .view-design { --left-w: 280px; --right-w: 260px; }
 }
 @media (max-width: 860px) {
   body { overflow: auto; }
@@ -722,6 +744,9 @@ input[type="range"]:disabled { opacity: .4; cursor: default; }
   .toolbar-right { margin-left: 0; }
   .view { height: auto; }
   .view-design, .view-experiments { grid-template-columns: minmax(0, 1fr); }
+  .view-design { column-gap: 12px; }
+  .gutter { display: none; }
+  .col-center { gap: 12px; }
   .viewport { min-height: 360px; }
   .dock-pane { flex-wrap: wrap; }
   .result-grid { grid-template-columns: minmax(0, 1fr); }
@@ -748,3 +773,20 @@ input[type="range"]:disabled { opacity: .4; cursor: default; }
 .act-members summary::-webkit-details-marker { display: none; }
 .act-members summary::before { content: "▸ "; }
 .act-members[open] summary::before { content: "▾ "; }
+
+/* ------------------------------------------------------------------ 3D view in its own window */
+.popout-btn { pointer-events: auto; margin-left: auto; }
+.popout-note { display: none; pointer-events: auto; align-items: center; gap: 10px; color: rgba(214, 236, 240, .9); font-size: 12px; font-weight: 600; }
+.viewport.popped { flex: none; min-height: 0; }
+.viewport.popped .viewer-host, .viewport.popped .cam-switch:not(.dock-back-btn), .viewport.popped .popout-btn { display: none; }
+.viewport.popped .viewport-overlay { position: relative; inset: auto; gap: 8px; }
+.viewport.popped .popout-note { display: flex; }
+.viewport.popped.building::after { bottom: 50%; transform: translateY(50%); }
+.popout-body { height: 100vh; overflow: hidden; padding: 0; }
+.popout-viewport { height: 100vh; border-radius: 0; border: 0; }
+.popout-back { margin-left: auto; height: 28px; }
+
+/* 3D view card (Body parameters tab) */
+.view-opts .param-row output { min-width: 44px; }
+.viewport .btn.cam-switch { color: rgba(214, 236, 240, .85); border: 0; height: 28px; border-radius: 8px; }
+.viewport .btn.cam-switch:hover { color: #fff; background: rgba(255, 255, 255, .14); }
