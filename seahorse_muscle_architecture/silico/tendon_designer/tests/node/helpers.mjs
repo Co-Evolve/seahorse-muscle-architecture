@@ -26,10 +26,10 @@ export function assets() {
   return cachedAssets;
 }
 
-/** The HM fork from mjcf_export_hm_fork (dextral side) written as a config tendon. */
+/** The HM fork from mjcf_export_hm_fork (plate 0 = sinistral side) written as a config tendon. */
 export function hmForkTendon(overrides = {}) {
   return {
-    name: "hm_dextral", group: "dextral", color: "#3b82f6", width: 0.001, damping: 0.01,
+    name: "hm_sinistral", group: "sinistral", color: "#3b82f6", width: 0.001, damping: 0.01,
     stiffness: 0, actuator: { type: "motor", max_force: 10 },
     path: [
       "segment_5_plate_1_ghost_hm_tap_b",

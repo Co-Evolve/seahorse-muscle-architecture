@@ -491,7 +491,7 @@ function swapSides(text) {
 
 /** Corner of the mirrored plate: ventral_dextral <-> ventral_sinistral, dorsal_* likewise. */
 export function mirrorPlateIndex(catalog, plateIndex) {
-  const corners = catalog?.corners || ["ventral_dextral", "ventral_sinistral", "dorsal_sinistral", "dorsal_dextral"];
+  const corners = catalog?.corners || ["ventral_sinistral", "ventral_dextral", "dorsal_dextral", "dorsal_sinistral"];
   const m = corners.indexOf(swapSides(corners[plateIndex]));
   return m >= 0 ? m : plateIndex;
 }
@@ -634,7 +634,7 @@ export function cornerPlate(catalog, sagittal, coronal) {
 export function ghostTap(catalog, segment, sagittal, coronal) {
   const seg = getSegment(catalog, segment);
   const wantX = sagittal === "ventral" ? 1 : -1;
-  const wantY = coronal === "sinistral" ? 1 : -1;
+  const wantY = coronal === "dextral" ? 1 : -1; // +y = dextral
   for (const p of seg?.plates || []) {
     for (const t of p.taps) {
       if (t.kind === "ghost" && Math.sign(t.xy[0]) === wantX && Math.sign(t.xy[1]) === wantY) return t.id;
@@ -646,9 +646,11 @@ export function ghostTap(catalog, segment, sagittal, coronal) {
 export const intermediateTap = (catalog, segment, plate, hole) =>
   requireTap(catalog, `segment_${segment}_plate_${plate}_intermediate_hm_tap_${hole}`);
 export const endTap = (catalog, segment, plate) => requireTap(catalog, `segment_${segment}_plate_${plate}_end_hm_tap`);
+/** MVM hole on the given side. Selected by position: the side in the tap ids (`_mvm_tap_dextral`) is mirrored. */
 export const mvmTap = (catalog, segment, coronal) => {
+  const wantY = coronal === "dextral" ? 1 : -1;
   const hit = catalogIndex(catalog);
-  for (const tap of hit.values()) if (tap.segment === segment && tap.kind === "mvm" && tap.id.endsWith(`_mvm_tap_${coronal}`)) return tap.id;
+  for (const tap of hit.values()) if (tap.segment === segment && tap.kind === "mvm" && Math.sign(tap.xy[1]) === wantY) return tap.id;
   throw new Error(`Segment ${segment} has no MVM hole on the ${coronal} side.`);
 };
 
@@ -706,7 +708,7 @@ export function hmPair(catalog, { start, end, holes = null, sagittal = "ventral"
 
 /**
  * The paper's MVMs: one short position-controlled tendon per adjacent segment pair and side,
- * through the MVM holes (ventral-sinistral plate of every segment).
+ * through the MVM holes (ventral-dextral plate of every segment).
  */
 export function mvmChain(catalog, { first = 0, last = null, maxStrain = 0.26, kp = 1000, maxForce = 1000 } = {}) {
   const n = catalog.num_segments ?? catalog.segments.length;

@@ -40,7 +40,7 @@ This version runs only on your computer. It does not send data to the internet.
 | Segment | One ring of the tail. There are 11 segments, numbered 0 (at the body) to 10 (at the tip). Segment 0 does not move. |
 | Vertebra | The bone at the center of a segment. Two vertebrae connect with a joint. |
 | Joint | The connection between segment *i* − 1 and segment *i*. A joint turns about three axes: **pitch** (ventral or dorsal bending), **roll** (sideways bending) and **yaw** (twist along the tail). |
-| Plate | One of the four bony plates around a segment. The plates are at the corners: ventral-dextral, ventral-sinistral, dorsal-sinistral and dorsal-dextral. The plates can glide a small distance. |
+| Plate | One of the four bony plates around a segment. The plates are at the corners: ventral-sinistral, ventral-dextral, dorsal-dextral and dorsal-sinistral. The plates can glide a small distance. |
 | Hole (tap) | A point in a plate where a tendon can go through. Each hole has a proximal side and a distal side. |
 | Free point | A point that you put anywhere on a plate, if no hole is at the correct position. |
 | Ventral / dorsal | Towards the belly / towards the back. |
@@ -50,11 +50,11 @@ This version runs only on your computer. It does not send data to the internet.
 The axes of each segment are:
 
 - **+x**: ventral (−x is dorsal).
-- **+y**: sinistral.
-- **−y**: dextral.
+- **+y**: dextral.
+- **−y**: sinistral.
 - **+z**: towards the tip of the tail.
 
-The slice view shows one segment as you look along the tail. In this view, you see the four plates and their holes.
+The slice view shows one segment as you look along the tail, from the base towards the tip. Dorsal is up and dextral is on the left, as when you face the animal. In this view, you see the four plates and their holes.
 
 ## Workflow
 
@@ -95,10 +95,10 @@ In the charts, yellow is ventral / dorsal bending (pitch, side view), purple is 
 | Measurement | Meaning |
 |---|---|
 | Ventral angle | The bending of a segment towards the belly, in degrees. A positive value is ventral bending. |
-| Lateral angle | The bending of a segment to the side, in degrees. A positive value is bending towards dextral. |
+| Lateral angle | The bending of a segment to the side, in degrees. A positive value is bending towards sinistral, a negative value towards dextral. |
 | Tip angle | The angle of the last segment relative to segment 0. |
 | Vertebral torque | The turning force that all the tendons apply together on one joint. The app shows it in N·mm, for each axis (pitch, roll, yaw). |
-| Moment arm | How much the length of a tendon changes when a joint turns (in mm per radian). A large moment arm gives more torque from the same force. |
+| Moment arm | How much the length of a tendon changes when a joint turns (in mm per radian). A large moment arm gives more torque from the same force. The colour in the table shows what pulling does: pink = ventral, brown = dorsal (pitch); red = dextral, blue = sinistral (roll); red = twist +, blue = twist − (yaw). |
 | Tendon force | The pulling force of the tendon, in N. |
 | Excursion | How much the tendon became shorter, in mm. Excursion = rest length − current length. |
 | Strain | The excursion divided by the rest length, in %. |

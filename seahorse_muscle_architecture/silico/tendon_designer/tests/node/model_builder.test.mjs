@@ -116,10 +116,10 @@ test("buildModelXml: tendon, motor, sensors, free point sites", () => {
   ], { free_points: [{ id: "fp1", segment: 8, plate: 0, xy: [0.031, -0.02] }] });
   const doc = parse(buildModelXml(baseXml, catalog, cfg));
 
-  const sp = byName(doc, "spatial", "hm_dextral");
+  const sp = byName(doc, "spatial", "hm_sinistral");
   assert.equal(sp.getAttribute("springlength"), "-1 -1");
   assert.equal(sp.getAttribute("rgba"), colorToRgba("#3b82f6"));
-  const motor = byName(doc, "motor", "hm_dextral");
+  const motor = byName(doc, "motor", "hm_sinistral");
   assert.equal(motor.getAttribute("gear"), "10");
   assert.equal(motor.getAttribute("forcerange"), "-10 0");
   assert.equal(motor.getAttribute("ctrlrange"), "-1 0");
@@ -129,7 +129,7 @@ test("buildModelXml: tendon, motor, sensors, free point sites", () => {
   assert.equal(byName(doc, "motor", "passive"), undefined);
   assert.ok(byName(doc, "tendonpos", "passive_length"));
   assert.equal(byName(doc, "actuatorfrc", "passive_force"), undefined);
-  assert.ok(byName(doc, "actuatorfrc", "hm_dextral_force"));
+  assert.ok(byName(doc, "actuatorfrc", "hm_sinistral_force"));
 
   const s0 = byName(doc, "site", "fp1_0"), s1 = byName(doc, "site", "fp1_1");
   assert.equal(s0.parentNode.getAttribute("name"), plate.body);

@@ -8,7 +8,7 @@ The measurements follow DESIGN.md "Measurement" (the same numbers the browser ap
 results from the web app can be reproduced here:
 
 * angles (deg): for parent frame A and child frame B, ``v = R_A^T z_B``;
-  ventral = atan2(v.x, v.z), lateral = atan2(-v.y, hypot(v.x, v.z)) (= asin(-v.y)), bend = acos(v.z),
+  ventral = atan2(v.x, v.z), lateral = atan2(-v.y, hypot(v.x, v.z)) (= asin(-v.y); + = sinistral), bend = acos(v.z),
   twist = swing-twist angle of B about its z axis relative to A.
   ``tip_*`` = last segment frame relative to ``segment_0_vertebrae``; ``seg{i}_*`` = segment i
   relative to segment i-1.

@@ -11,8 +11,8 @@ function compass() {
     s("circle", { r: 13, class: "cmp-vert" }),
     s("path", { d: "M0 -62V-80M0 62V80M-62 0H-80M62 0H80", class: "cmp-axis" }),
     label(0, -84, "dorsal (back)"), label(0, 91, "ventral (belly)"),
-    label(-86, 4, "sinistral", "end"), label(-86, 18, "(left)", "end"),
-    label(86, 4, "dextral", "start"), label(86, 18, "(right)", "start"));
+    label(-86, 4, "dextral", "end"), label(-86, 18, "(its right)", "end"),
+    label(86, 4, "sinistral", "start"), label(86, 18, "(its left)", "start"));
 }
 
 const SECTIONS = [
@@ -35,8 +35,8 @@ const SECTIONS = [
         h("p", {}, "The slice view shows one segment ", h("b", {}, "as seen from the base, looking towards the tip"), "."),
         h("ul", {},
           h("li", {}, h("b", {}, "Ventral"), " = belly side. ", h("b", {}, "Dorsal"), " = back side."),
-          h("li", {}, h("b", {}, "Sinistral"), " = left. ", h("b", {}, "Dextral"), " = right."),
-          h("li", {}, "In the numbers: a positive ventral angle bends towards the belly; a positive lateral angle bends towards dextral."))))],
+          h("li", {}, h("b", {}, "Sinistral"), " = the animal's left. ", h("b", {}, "Dextral"), " = the animal's right. In the slice view dextral is on the left, as when you face the animal."),
+          h("li", {}, "In the numbers: a positive ventral angle bends towards the belly; a positive lateral angle bends towards sinistral, a negative one towards dextral."))))],
   },
   {
     id: "tendon", title: "Make a tendon",
@@ -75,7 +75,7 @@ const SECTIONS = [
         h("li", {}, h("b", {}, "Excursion"), ": how much shorter a tendon became (mm). ", h("b", {}, "Strain"), " = excursion divided by the rest length."),
         h("li", {}, h("b", {}, "Work"), ": energy the tendon delivered while shortening (millijoule)."),
         h("li", {}, h("b", {}, "Joint torque"), " (N·mm): the turning effect of the tendons on each joint. The Torques view shows how much each tendon contributes; positive and negative shares stack up and down.")),
-      h("p", {}, "Colours of the bending directions: ", h("b", {}, "yellow"), " = ventral / dorsal (pitch, side view), ", h("b", {}, "purple"), " = sideways, dextral / sinistral (roll, front view), ", h("b", {}, "green"), " = twist (yaw). Tendons keep their own colour."),
+      h("p", {}, "Colours of the bending directions: ", h("b", {}, "yellow"), " = ventral / dorsal (pitch, side view), ", h("b", {}, "purple"), " = sideways, sinistral / dextral (roll, front view), ", h("b", {}, "green"), " = twist (yaw). Tendons keep their own colour."),
     ],
   },
   {
@@ -83,7 +83,7 @@ const SECTIONS = [
     body: () => [
       h("p", {}, "A ", h("b", {}, "moment arm"), " is the lever arm of a tendon around a joint: the distance between the tendon's line of pull and the joint's axis. Torque = tendon force × moment arm. A tendon far from the joint axis has a long moment arm: it makes more torque per newton, but it has to shorten more for the same angle."),
       h("p", {}, "This app measures the moment arm as ", h("b", {}, "how many millimetres the tendon length changes when the joint turns by one radian"), " (57°). That is the same quantity, and it also works for tendons that run along a curved path. The sign tells the direction: a tendon that bends a joint towards ventral when it pulls has the opposite sign of one that bends it dorsally."),
-      h("p", {}, "In the Torques view the table shows the moment arm of every tendon at every joint, for the chosen axis (pitch, roll or yaw). Empty cells mean the tendon does not cross that joint."),
+      h("p", {}, "In the Torques view the table shows the moment arm of every tendon at every joint, for the chosen axis (pitch, roll or yaw). Empty cells mean the tendon does not cross that joint. The cell colour tells what pulling does: pitch ", h("b", {}, "pink"), " = ventral, ", h("b", {}, "brown"), " = dorsal; roll ", h("b", {}, "red"), " = dextral, ", h("b", {}, "blue"), " = sinistral; yaw ", h("b", {}, "red"), " = twist +, ", h("b", {}, "blue"), " = twist −."),
     ],
   },
   {

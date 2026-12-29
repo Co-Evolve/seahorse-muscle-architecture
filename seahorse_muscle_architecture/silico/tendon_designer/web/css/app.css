@@ -10,8 +10,10 @@
  *   --viewport-bg, chart: --chart-grid --chart-axis --chart-muted --series-1..8
  *   anatomy: --ventral --dorsal --sinistral --dextral
  *   bending axes in the charts: --c-pitch (ventral / dorsal, side view; yellow),
- *     --c-roll (dextral / sinistral, front view; purple), --c-yaw (twist; green).
- *     Kept apart from red and blue, which students read as left / right.
+ *     --c-roll (sinistral / dextral, front view; purple), --c-yaw (twist; green).
+ *     Kept apart from red and blue, which mean dextral / sinistral.
+ *   moment-arm table: --arm-ventral (peachy pink) --arm-dorsal (golden brown),
+ *     --arm-red (dextral, twist +) --arm-blue (sinistral, twist -).
  */
 
 :root {
@@ -50,6 +52,7 @@
   --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
   --series-5: #e87ba4; --series-6: #008300; --series-7: #4a3aa7; --series-8: #e34948;
   --ventral: #2a78d6; --dorsal: #eb6834; --sinistral: #1baf7a; --dextral: #eda100;
+  --arm-ventral: #ff9e80; --arm-dorsal: #a8741a; --arm-red: #e34948; --arm-blue: #2a78d6;
   --c-pitch: #e0a800; --c-roll: #8b3fd1; --c-yaw: #1baf7a;
   --ink: var(--text);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
@@ -87,6 +90,7 @@
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
     --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
     --ventral: #3987e5; --dorsal: #d95926; --sinistral: #199e70; --dextral: #c98500;
+    --arm-ventral: #ffab91; --arm-dorsal: #d9a032; --arm-red: #e66767; --arm-blue: #3987e5;
     --c-pitch: #f2c230; --c-roll: #b287f2; --c-yaw: #199e70;
   }
 }
@@ -120,6 +124,7 @@
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
   --ventral: #3987e5; --dorsal: #d95926; --sinistral: #199e70; --dextral: #c98500;
+  --arm-ventral: #ffab91; --arm-dorsal: #d9a032; --arm-red: #e66767; --arm-blue: #3987e5;
   --c-pitch: #f2c230; --c-roll: #b287f2; --c-yaw: #199e70;
 }
 
@@ -536,16 +541,20 @@ body.resizing iframe, body.resizing canvas { pointer-events: none; }
 .heat-table th.rowhead .key { margin-right: 5px; vertical-align: middle; }
 .heat-cell { text-align: center; height: 22px; border-radius: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
 .heat-cell.zero, .heat-cell.s0 { background: var(--surface-2); color: var(--text-faint); }
-.heat-cell.pos.s1 { background: color-mix(in srgb, var(--series-1) 12%, var(--surface)); }
-.heat-cell.pos.s2 { background: color-mix(in srgb, var(--series-1) 22%, var(--surface)); }
-.heat-cell.pos.s3 { background: color-mix(in srgb, var(--series-1) 34%, var(--surface)); }
-.heat-cell.pos.s4 { background: color-mix(in srgb, var(--series-1) 48%, var(--surface)); }
-.heat-cell.pos.s5 { background: color-mix(in srgb, var(--series-1) 64%, var(--surface)); }
-.heat-cell.neg.s1 { background: color-mix(in srgb, var(--series-8) 12%, var(--surface)); }
-.heat-cell.neg.s2 { background: color-mix(in srgb, var(--series-8) 22%, var(--surface)); }
-.heat-cell.neg.s3 { background: color-mix(in srgb, var(--series-8) 34%, var(--surface)); }
-.heat-cell.neg.s4 { background: color-mix(in srgb, var(--series-8) 48%, var(--surface)); }
-.heat-cell.neg.s5 { background: color-mix(in srgb, var(--series-8) 64%, var(--surface)); }
+/* pos / neg = what pulling the tendon does; analysis.js sets data-axis */
+.heat { --heat-pos: var(--arm-ventral); --heat-neg: var(--arm-dorsal); }
+.heat[data-axis="roll"] { --heat-pos: var(--arm-blue); --heat-neg: var(--arm-red); }
+.heat[data-axis="yaw"] { --heat-pos: var(--arm-red); --heat-neg: var(--arm-blue); }
+.heat-cell.pos.s1 { background: color-mix(in srgb, var(--heat-pos) 12%, var(--surface)); }
+.heat-cell.pos.s2 { background: color-mix(in srgb, var(--heat-pos) 22%, var(--surface)); }
+.heat-cell.pos.s3 { background: color-mix(in srgb, var(--heat-pos) 34%, var(--surface)); }
+.heat-cell.pos.s4 { background: color-mix(in srgb, var(--heat-pos) 48%, var(--surface)); }
+.heat-cell.pos.s5 { background: color-mix(in srgb, var(--heat-pos) 64%, var(--surface)); }
+.heat-cell.neg.s1 { background: color-mix(in srgb, var(--heat-neg) 12%, var(--surface)); }
+.heat-cell.neg.s2 { background: color-mix(in srgb, var(--heat-neg) 22%, var(--surface)); }
+.heat-cell.neg.s3 { background: color-mix(in srgb, var(--heat-neg) 34%, var(--surface)); }
+.heat-cell.neg.s4 { background: color-mix(in srgb, var(--heat-neg) 48%, var(--surface)); }
+.heat-cell.neg.s5 { background: color-mix(in srgb, var(--heat-neg) 64%, var(--surface)); }
 
 /* ------------------------------------------------------------------ right panel */
 .ctl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -767,8 +776,8 @@ body.resizing iframe, body.resizing canvas { pointer-events: none; }
 .heat-key { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); margin-top: 6px; flex-wrap: wrap; }
 .heat-key-text { margin-right: 8px; }
 .heat-swatch { width: 10px; height: 10px; border-radius: 3px; }
-.heat-swatch.pos { background: color-mix(in srgb, var(--series-1) 48%, var(--surface)); }
-.heat-swatch.neg { background: color-mix(in srgb, var(--series-8) 48%, var(--surface)); }
+.heat-swatch.pos { background: color-mix(in srgb, var(--heat-pos) 48%, var(--surface)); }
+.heat-swatch.neg { background: color-mix(in srgb, var(--heat-neg) 48%, var(--surface)); }
 .act-members summary { cursor: pointer; font-size: 11px; font-weight: 600; color: var(--text-faint); padding: 2px 0 2px 14px; list-style: none; }
 .act-members summary::-webkit-details-marker { display: none; }
 .act-members summary::before { content: "▸ "; }

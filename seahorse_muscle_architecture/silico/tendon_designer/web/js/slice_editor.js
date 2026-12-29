@@ -11,7 +11,7 @@
 //
 // Drawing orientation (stated by the compass): the slice is seen from the base, looking
 // towards the tail tip. Dorsal is up, ventral is down, dextral (the animal's right) is on the
-// right, sinistral on the left. SVG units are millimetres:  X = -y * 1000,  Y = x * 1000.
+// left, sinistral on the right, as when you face the animal. SVG units are millimetres:  X = -y * 1000,  Y = x * 1000.
 
 import {
   deepCopy, catalogIndex, getSegment, pointInfo, pointInPolygons, plateAt, nearestTap,
@@ -470,10 +470,10 @@ export class SliceEditor {
         <circle r="1.6" class="se-compass-c"/>
         <text y="-17" class="se-compass-t">dorsal</text>
         <text y="23" class="se-compass-t">ventral</text>
-        <text x="-16" y="2.4" class="se-compass-t se-end">sin.</text>
-        <text x="16" y="2.4" class="se-compass-t se-start">dex.</text>
+        <text x="-16" y="2.4" class="se-compass-t se-end">dex.</text>
+        <text x="16" y="2.4" class="se-compass-t se-start">sin.</text>
       </svg>`);
-    this.compass.title = "Seen from the base of the tail, looking towards the tip: dorsal up, ventral down, sinistral (left side of the animal) left, dextral (right side) right.";
+    this.compass.title = "Seen from the base of the tail, looking towards the tip: dorsal up, ventral down, dextral (the animal's right) on the left, sinistral (the animal's left) on the right, as when you face the animal.";
     const zoom = el("div", "se-zoom");
     this.btnZoomIn = el("button", "se-icon-btn", ICON.plus);
     this.btnZoomOut = el("button", "se-icon-btn", ICON.minus);
@@ -618,7 +618,7 @@ export class SliceEditor {
       // Corner labels sit outside the plates, near each corner.
       const labels = seg.plates.map((p) => {
         const [sx, sy] = p.corner.split("_");
-        const X = sy === "dextral" ? 34 : -34;
+        const X = sy === "sinistral" ? 34 : -34;
         const Y = sx === "ventral" ? 62.3 : -59.6;
         return `<text class="se-corner-label" data-zoom-plate="${p.index}" x="${X}" y="${Y}">${CORNER_TEXT[p.corner] || p.corner}</text>`;
       }).join("");
@@ -850,7 +850,7 @@ export class SliceEditor {
     for (const [id, us] of usedHere) {
       if (us.some((u) => u.tendon.name === this.active)) this.g.taps.querySelector(`[data-tap="${CSS.escape(id)}"]`)?.classList.add("is-used");
     }
-    this.svg.setAttribute("aria-label", `Cross-section of segment ${seg}. Dorsal up, ventral down, dextral right.`);
+    this.svg.setAttribute("aria-label", `Cross-section of segment ${seg}. Dorsal up, ventral down, dextral left, sinistral right.`);
   }
 
   _renderHint(t) {
@@ -884,7 +884,7 @@ export class SliceEditor {
     const colX = (s) => padL + (s * (W - padL - padR)) / (n - 1);
     const lanes = [
       { key: "side", y0: 14, h: 64, label: "Side", top: "dorsal", bottom: "ventral", map: (xy) => xy[0] },
-      { key: "top", y0: 98, h: 64, label: "Top", top: "sinistral", bottom: "dextral", map: (xy) => -xy[1] },
+      { key: "top", y0: 98, h: 64, label: "Top", top: "dextral", bottom: "sinistral", map: (xy) => -xy[1] },
     ];
     const R = 0.046; // metres half-range shown per lane
     const laneY = (lane, v) => lane.y0 + lane.h / 2 + (v / R) * (lane.h / 2);

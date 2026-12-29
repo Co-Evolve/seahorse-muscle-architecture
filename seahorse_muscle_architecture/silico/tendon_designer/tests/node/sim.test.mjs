@@ -54,7 +54,7 @@ test("forked tendon compiles; length at qpos0 = sum of the branch polylines", as
     const t = sim.tendons[0];
     assert.equal(t.type, "motor");
     assert.ok(t.actuatorId !== null && t.tendonId >= 0);
-    const branches = branchesFromXml(sim.xml, "hm_dextral");
+    const branches = branchesFromXml(sim.xml, "hm_sinistral");
     assert.equal(branches.length, 2);
     const sum = branches.reduce((s, b) => s + polyline(sim, b), 0);
     close(t.length0, sum, 1e-9, "length0");
@@ -70,7 +70,7 @@ test("forked tendon compiles; length at qpos0 = sum of the branch polylines", as
 test("motor activation 1 bends the tail ventrally; activation 0 relaxes", async () => {
   const sim = await Simulation.create(mujoco, assets(), config([hmForkTendon()]));
   try {
-    sim.setActivation("hm_dextral", 1);
+    sim.setActivation("hm_sinistral", 1);
     const t0 = performance.now();
     const nsteps = sim.advance(2.0);
     const ms = performance.now() - t0;
@@ -89,12 +89,12 @@ test("motor activation 1 bends the tail ventrally; activation 0 relaxes", async 
     // segments spanned by the tendon (6..10) bend ventrally (the proximal ones move a
     // little, dorsally, through the plate coupling)
     assert.ok(m.segments.slice(5).every((s) => s.ventral > 1));
-    // a dextral tendon also bends towards dextral (-y)
+    // a sinistral tendon also bends towards sinistral (-y, lateral > 0)
     assert.ok(m.tip.lateral > 0 && m.tip.pos[1] < 0);
     close(m.cumulative_ventral[m.cumulative_ventral.length - 1],
       m.segments.reduce((s, x) => s + x.ventral, 0), 1e-9);
     // joint angle readout agrees with the frame-based ventral angle (pitch about y)
-    // per segment: ventral ~ pitch (about y), lateral ~ -roll (roll about +x tilts z to -y = dextral),
+    // per segment: ventral ~ pitch (about y), lateral ~ -roll (roll about +x tilts z to -y = sinistral),
     // twist ~ yaw (about z); exact up to the coupling of the three hinge rotations
     for (const s of m.segments) {
       close(s.ventral, s.joint_angle.pitch, 0.5, `seg ${s.index} ventral/pitch`);
@@ -105,7 +105,7 @@ test("motor activation 1 bends the tail ventrally; activation 0 relaxes", async 
 
     // releasing: the force drops to 0 (the base model's vertebral springs are very weak
     // and the joints have friction loss, so the tail does not necessarily spring back)
-    sim.setActivation("hm_dextral", 0);
+    sim.setActivation("hm_sinistral", 0);
     sim.advance(0.5);
     const r = sim.measure();
     close(r.tendons[0].force, 0, 1e-12);
@@ -114,8 +114,8 @@ test("motor activation 1 bends the tail ventrally; activation 0 relaxes", async 
 });
 
 test("per-tendon torque contributions sum to qfrc_actuator at every vertebral dof", async () => {
-  const sinistral = hmForkTendon({
-    name: "hm_sinistral", color: "#ef4444",
+  const dextral = hmForkTendon({
+    name: "hm_dextral", color: "#ef4444",
     path: ["segment_5_plate_1_ghost_hm_tap_a", "segment_6_plate_1_intermediate_hm_tap_9",
       "segment_7_plate_1_intermediate_hm_tap_5", "segment_8_plate_1_intermediate_hm_tap_0",
       "segment_9_plate_1_end_hm_tap"],
@@ -125,9 +125,9 @@ test("per-tendon torque contributions sum to qfrc_actuator at every vertebral do
     name: "dorsal_pos", color: "#22c55e", actuator: { type: "position", kp: 2000, max_force: 20, max_strain: 0.3 },
     path: ["segment_2_plate_2_intermediate_hm_tap_4", "segment_4_plate_2_intermediate_hm_tap_4", "segment_6_plate_3_end_hm_tap"],
   };
-  const sim = await Simulation.create(mujoco, assets(), config([hmForkTendon(), sinistral, dorsal]));
+  const sim = await Simulation.create(mujoco, assets(), config([hmForkTendon(), dextral, dorsal]));
   try {
-    sim.setActivations({ hm_dextral: 1, hm_sinistral: 0.6, dorsal_pos: 1 }); // dorsal target strain 30 % is out of reach -> saturates
+    sim.setActivations({ hm_sinistral: 1, hm_dextral: 0.6, dorsal_pos: 1 }); // dorsal target strain 30 % is out of reach -> saturates
     sim.advance(0.5);
     const m = sim.measure();
     let maxAbs = 0;
@@ -204,7 +204,7 @@ test("hanging orientation: tail along -z in the world, measurements in base fram
     const tipBody = mujoco.mj_name2id(hang.model, mujoco.mjtObj.mjOBJ_BODY.value, "segment_10_vertebrae");
     assert.ok(up.data.xpos[3 * tipBody + 2] > 0.25);
     assert.ok(hang.data.xpos[3 * tipBody + 2] < -0.25);
-    for (const s of [up, hang]) { s.setActivation("hm_dextral", 1); s.advance(1.0); }
+    for (const s of [up, hang]) { s.setActivation("hm_sinistral", 1); s.advance(1.0); }
     const a = up.measure(), b = hang.measure();
     close(a.tip.ventral, b.tip.ventral, 1e-6);
     close(a.tip.pos[2], b.tip.pos[2], 1e-9);
@@ -225,7 +225,7 @@ test("position actuator: ctrl = length0 * (1 - a * max_strain); reset keeps acti
   const t = hmForkTendon({ actuator: { type: "position", kp: 1000, max_force: 1000, max_strain: 0.05 } });
   const sim = await Simulation.create(mujoco, assets(), config([t]));
   try {
-    sim.setActivation("hm_dextral", 1);
+    sim.setActivation("hm_sinistral", 1);
     const tt = sim.tendons[0];
     close(sim.data.ctrl[tt.actuatorId], tt.length0 * 0.95, 1e-12);
     sim.advance(1.0);
@@ -233,7 +233,7 @@ test("position actuator: ctrl = length0 * (1 - a * max_strain); reset keeps acti
     assert.ok(m1.tendons[0].strain > 0.005, `strain ${m1.tendons[0].strain}`);
     sim.reset();
     assert.equal(sim.time, 0);
-    assert.equal(sim.getActivation("hm_dextral"), 1);
+    assert.equal(sim.getActivation("hm_sinistral"), 1);
     close(sim.data.ctrl[tt.actuatorId], tt.length0 * 0.95, 1e-12);
     const m0 = sim.measure();
     close(m0.tip.ventral, 0, 1e-9);
@@ -252,10 +252,10 @@ test("position actuator: ctrl = length0 * (1 - a * max_strain); reset keeps acti
 test("activation is clamped to [0, 1]; unknown tendon names throw", async () => {
   const sim = await Simulation.create(mujoco, assets(), config([hmForkTendon()]));
   try {
-    sim.setActivation("hm_dextral", 3);
-    assert.equal(sim.getActivation("hm_dextral"), 1);
-    sim.setActivation("hm_dextral", -1);
-    assert.equal(sim.getActivation("hm_dextral"), 0);
+    sim.setActivation("hm_sinistral", 3);
+    assert.equal(sim.getActivation("hm_sinistral"), 1);
+    sim.setActivation("hm_sinistral", -1);
+    assert.equal(sim.getActivation("hm_sinistral"), 0);
     assert.throws(() => sim.setActivation("nope", 1), /Unknown tendon/);
   } finally { sim.dispose(); }
 });

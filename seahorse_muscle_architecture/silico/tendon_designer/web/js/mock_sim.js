@@ -163,7 +163,7 @@ export class MockSliceEditor {
   render() {
     clear(this.svg);
     const seg = this.catalog.segments[this.segment]; if (!seg) return;
-    // screen: +x (ventral) down, +y (sinistral) left? keep simple: screen x = -y, screen y = x
+    // screen: +x (ventral) down, +y (dextral) left: screen x = -y, screen y = x
     const P = (xy) => [-xy[1], xy[0]];
     for (const poly of seg.vertebra_outline || []) this.svg.append(s("polygon", { points: poly.map((p) => P(p).join(",")).join(" "), class: "mock-vert" }));
     for (const plate of seg.plates) {

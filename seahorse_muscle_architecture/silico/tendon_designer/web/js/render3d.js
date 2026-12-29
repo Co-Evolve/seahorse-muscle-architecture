@@ -393,7 +393,7 @@ export class Viewer3D {
   }
 
   /**
-   * Point the camera at the whole model, seen from the sinistral side (+y) so that
+   * Point the camera at the whole model, seen from world +y (sinistral when hanging, dextral when upright) so that
    * ventral (+x) bending is in the image plane.
    * @param {"side"|"front"|"top"} [view="side"]
    */
@@ -413,7 +413,7 @@ export class Viewer3D {
     const dist = size / (2 * Math.tan((this.camera.fov * Math.PI) / 360)) * 1.05;
     const dir = view === "front" ? new THREE.Vector3(1, 0, 0.15)
       : view === "top" ? new THREE.Vector3(0.01, 0, 1)
-        : new THREE.Vector3(0.35, 1, 0.25); // from +y (sinistral) slightly ventral
+        : new THREE.Vector3(0.35, 1, 0.25); // from +y, slightly ventral
     this.camera.position.copy(center).addScaledVector(dir.normalize(), dist);
     this.camera.near = dist / 200;
     this.camera.far = dist * 20;
