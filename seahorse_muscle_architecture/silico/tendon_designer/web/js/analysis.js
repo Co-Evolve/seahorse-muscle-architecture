@@ -11,7 +11,8 @@ export const MM = 1000;  // m -> mm
 const AXIS_LABEL = { pitch: "Pitch (ventral / dorsal)", roll: "Roll (sideways)", yaw: "Yaw (twist)" };
 const AXIS_SHORT = { pitch: "pitch", roll: "roll", yaw: "yaw" };
 // Bending-direction colours (app.css): pitch / ventral-dorsal / side view = yellow,
-// roll / dextral-sinistral / front view = purple, yaw = green. Not red or blue, which read as left / right.
+// roll / sinistral-dextral / front view = purple, yaw = green. Not red or blue: those mean dextral / sinistral
+// in the moment-arm table (--arm-* in app.css).
 const AXIS_COLOR = { pitch: "var(--c-pitch)", roll: "var(--c-roll)", yaw: "var(--c-yaw)" };
 export const DEFAULT_CHART_HEIGHT = 196;
 
@@ -55,8 +56,8 @@ export class AnalysisDock {
       yLabel: "angle (°)", xLabel: "segment", categoryName: "Segment ", valueFmt: (v) => `${v.toFixed(1)}°`, minYSpan: 2 });
     this.side = new LineChart(sideBox, { title: "Side view", subtitle: "ventral ← → dorsal, as in 3D", height: H, equalAspect: true, hover: "nearest",
       margin: { top: 18, right: 8, bottom: 30, left: 34 }, xLabel: "dorsal (mm)", yLabel: "z (mm)", valueFmt: (v) => `z ${v.toFixed(0)} mm`, hoverXFmt: (v) => `${(-v).toFixed(1)} mm ventral`, legend: false });
-    this.front = new LineChart(frontBox, { title: "Front view", subtitle: "sinistral ← → dextral", height: H, equalAspect: true, hover: "nearest",
-      margin: { top: 18, right: 8, bottom: 30, left: 34 }, xLabel: "dextral (mm)", yLabel: "z (mm)", valueFmt: (v) => `z ${v.toFixed(0)} mm`, hoverXFmt: (v) => `${v.toFixed(1)} mm dextral`, legend: false });
+    this.front = new LineChart(frontBox, { title: "Front view", subtitle: "dextral ← → sinistral", height: H, equalAspect: true, hover: "nearest",
+      margin: { top: 18, right: 8, bottom: 30, left: 34 }, xLabel: "sinistral (mm)", yLabel: "z (mm)", valueFmt: (v) => `z ${v.toFixed(0)} mm`, hoverXFmt: (v) => `${v.toFixed(1)} mm sinistral`, legend: false });
 
     // --- torques
     this.pTorque = h("div", { class: "dock-pane pane-torques" });
@@ -142,13 +143,13 @@ export class AnalysisDock {
     const cats = m.segments.map((s) => String(s.index));
     this.curv.setData({ categories: cats, series: [
       { id: "ventral", label: "Ventral (+) / dorsal (−)", color: AXIS_COLOR.pitch, values: m.segments.map((s) => s.ventral) },
-      { id: "lateral", label: "Dextral (+) / sinistral (−)", color: AXIS_COLOR.roll, values: m.segments.map((s) => s.lateral) },
+      { id: "lateral", label: "Sinistral (+) / dextral (−)", color: AXIS_COLOR.roll, values: m.segments.map((s) => s.lateral) },
     ] });
     const pts = [[0, 0, 0], ...m.segments.map((s) => s.pos)];
     const hanging = this.sim?.config?.params?.orientation === "hanging";
     const zf = hanging ? -1 : 1;
     const toXZ = (p) => [-p[0] * MM, zf * p[2] * MM]; // ventral (+x) to the left, like the 3D side view
-    const toYZ = (p) => [-p[1] * MM, zf * p[2] * MM]; // dextral (−y) to the right
+    const toYZ = (p) => [-p[1] * MM, zf * p[2] * MM]; // sinistral (−y) to the right
     const rest = this.rest || [];
     this.side.setSeries([
       { id: "rest", label: "Rest pose", color: "var(--chart-muted)", points: rest.map(toXZ), width: 1.5, noHover: true },
@@ -178,8 +179,9 @@ export class AnalysisDock {
       label: t.name, color: tend.find((x) => x.name === t.name)?.color || SERIES[i % 8],
       values: t.moment_arms.map((a) => a[ax] * MM),
     }));
+    this.ma.root.dataset.axis = ax; // picks the --arm-* colours
     this.ma.setKey(ax === "pitch" ? { pos: "pulling bends ventral", neg: "pulling bends dorsal" }
-      : ax === "roll" ? { pos: "pulling bends dextral", neg: "pulling bends sinistral" }
+      : ax === "roll" ? { pos: "pulling bends sinistral", neg: "pulling bends dextral" }
         : { pos: "pulling twists +", neg: "pulling twists −" });
     this.ma.setData({ columns: cats, rows, emptyText: "Add a tendon to see its moment arms." });
   }
@@ -189,7 +191,7 @@ export class AnalysisDock {
     const tend = this.sim?.tendons || [];
     this.tTip.setSeries([
       { id: "v", label: "Ventral", color: AXIS_COLOR.pitch, points: b.map((r) => [r.time, r.ventral]) },
-      { id: "l", label: "Lateral (dextral +)", color: AXIS_COLOR.roll, points: b.map((r) => [r.time, r.lateral]) },
+      { id: "l", label: "Lateral (sinistral +)", color: AXIS_COLOR.roll, points: b.map((r) => [r.time, r.lateral]) },
     ]);
     const fs = [];
     tend.forEach((t, i) => {

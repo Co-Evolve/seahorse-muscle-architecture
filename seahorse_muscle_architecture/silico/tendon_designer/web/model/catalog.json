@@ -4,10 +4,10 @@
  "num_segments": 11,
  "segment_spacing": 0.032,
  "corners": [
-  "ventral_dextral",
   "ventral_sinistral",
-  "dorsal_sinistral",
-  "dorsal_dextral"
+  "ventral_dextral",
+  "dorsal_dextral",
+  "dorsal_sinistral"
  ],
  "axes": {
   "ventral": [
@@ -18,11 +18,11 @@
    -1,
    0
   ],
-  "sinistral": [
+  "dextral": [
    0,
    1
   ],
-  "dextral": [
+  "sinistral": [
    0,
    -1
   ]
@@ -564,7 +564,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_0_plate_0",
      "outline": [
       [
@@ -1300,7 +1300,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_0_plate_1",
      "outline": [
       [
@@ -2051,7 +2051,7 @@
       {
        "id": "segment_0_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -2064,7 +2064,7 @@
       {
        "id": "segment_0_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -2208,7 +2208,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_0_plate_2",
      "outline": [
       [
@@ -3098,7 +3098,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_0_plate_3",
      "outline": [
       [
@@ -4320,7 +4320,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_1_plate_0",
      "outline": [
       [
@@ -4990,7 +4990,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_1_plate_1",
      "outline": [
       [
@@ -5687,7 +5687,7 @@
       {
        "id": "segment_1_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -5700,7 +5700,7 @@
       {
        "id": "segment_1_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -5844,7 +5844,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_1_plate_2",
      "outline": [
       [
@@ -6546,7 +6546,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_1_plate_3",
      "outline": [
       [
@@ -7840,7 +7840,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_2_plate_0",
      "outline": [
       [
@@ -8510,7 +8510,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_2_plate_1",
      "outline": [
       [
@@ -9207,7 +9207,7 @@
       {
        "id": "segment_2_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -9220,7 +9220,7 @@
       {
        "id": "segment_2_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -9364,7 +9364,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_2_plate_2",
      "outline": [
       [
@@ -10212,7 +10212,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_2_plate_3",
      "outline": [
       [
@@ -11364,7 +11364,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_3_plate_0",
      "outline": [
       [
@@ -12034,7 +12034,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_3_plate_1",
      "outline": [
       [
@@ -12731,7 +12731,7 @@
       {
        "id": "segment_3_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -12744,7 +12744,7 @@
       {
        "id": "segment_3_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -12888,7 +12888,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_3_plate_2",
      "outline": [
       [
@@ -13590,7 +13590,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_3_plate_3",
      "outline": [
       [
@@ -14884,7 +14884,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_4_plate_0",
      "outline": [
       [
@@ -15554,7 +15554,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_4_plate_1",
      "outline": [
       [
@@ -16251,7 +16251,7 @@
       {
        "id": "segment_4_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -16264,7 +16264,7 @@
       {
        "id": "segment_4_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -16408,7 +16408,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_4_plate_2",
      "outline": [
       [
@@ -17256,7 +17256,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_4_plate_3",
      "outline": [
       [
@@ -18408,7 +18408,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_5_plate_0",
      "outline": [
       [
@@ -19078,7 +19078,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_5_plate_1",
      "outline": [
       [
@@ -19775,7 +19775,7 @@
       {
        "id": "segment_5_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -19788,7 +19788,7 @@
       {
        "id": "segment_5_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -19932,7 +19932,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_5_plate_2",
      "outline": [
       [
@@ -20634,7 +20634,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_5_plate_3",
      "outline": [
       [
@@ -21928,7 +21928,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_6_plate_0",
      "outline": [
       [
@@ -22598,7 +22598,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_6_plate_1",
      "outline": [
       [
@@ -23295,7 +23295,7 @@
       {
        "id": "segment_6_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -23308,7 +23308,7 @@
       {
        "id": "segment_6_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -23452,7 +23452,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_6_plate_2",
      "outline": [
       [
@@ -24300,7 +24300,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_6_plate_3",
      "outline": [
       [
@@ -25452,7 +25452,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_7_plate_0",
      "outline": [
       [
@@ -26122,7 +26122,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_7_plate_1",
      "outline": [
       [
@@ -26819,7 +26819,7 @@
       {
        "id": "segment_7_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -26832,7 +26832,7 @@
       {
        "id": "segment_7_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -26976,7 +26976,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_7_plate_2",
      "outline": [
       [
@@ -27678,7 +27678,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_7_plate_3",
      "outline": [
       [
@@ -28972,7 +28972,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_8_plate_0",
      "outline": [
       [
@@ -29642,7 +29642,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_8_plate_1",
      "outline": [
       [
@@ -30339,7 +30339,7 @@
       {
        "id": "segment_8_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -30352,7 +30352,7 @@
       {
        "id": "segment_8_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -30496,7 +30496,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_8_plate_2",
      "outline": [
       [
@@ -31344,7 +31344,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_8_plate_3",
      "outline": [
       [
@@ -32496,7 +32496,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_9_plate_0",
      "outline": [
       [
@@ -33166,7 +33166,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_9_plate_1",
      "outline": [
       [
@@ -33863,7 +33863,7 @@
       {
        "id": "segment_9_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -33876,7 +33876,7 @@
       {
        "id": "segment_9_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -34020,7 +34020,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_9_plate_2",
      "outline": [
       [
@@ -34722,7 +34722,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_9_plate_3",
      "outline": [
       [
@@ -36016,7 +36016,7 @@
    "plates": [
     {
      "index": 0,
-     "corner": "ventral_dextral",
+     "corner": "ventral_sinistral",
      "body": "segment_10_plate_0",
      "outline": [
       [
@@ -36686,7 +36686,7 @@
     },
     {
      "index": 1,
-     "corner": "ventral_sinistral",
+     "corner": "ventral_dextral",
      "body": "segment_10_plate_1",
      "outline": [
       [
@@ -37383,7 +37383,7 @@
       {
        "id": "segment_10_plate_1_mvm_tap_dextral",
        "kind": "mvm",
-       "label": "MVM hole (dextral)",
+       "label": "MVM hole (sinistral)",
        "xy": [
         0.036387,
         -0.005613
@@ -37396,7 +37396,7 @@
       {
        "id": "segment_10_plate_1_mvm_tap_sinistral",
        "kind": "mvm",
-       "label": "MVM hole (sinistral)",
+       "label": "MVM hole (dextral)",
        "xy": [
         0.036387,
         0.006387
@@ -37540,7 +37540,7 @@
     },
     {
      "index": 2,
-     "corner": "dorsal_sinistral",
+     "corner": "dorsal_dextral",
      "body": "segment_10_plate_2",
      "outline": [
       [
@@ -38388,7 +38388,7 @@
     },
     {
      "index": 3,
-     "corner": "dorsal_dextral",
+     "corner": "dorsal_sinistral",
      "body": "segment_10_plate_3",
      "outline": [
       [

@@ -32,7 +32,9 @@ from seahorse_muscle_architecture.silico.seahorse.mjcf.morphology.specification.
     default_seahorse_morphology_specification
 
 WEB_MODEL_DIR = Path(__file__).parent / "web" / "model"
-CORNERS = ["ventral_dextral", "ventral_sinistral", "dorsal_sinistral", "dorsal_dextral"]
+# Anatomical corner of plate 0..3. +y is the animal's right (dextral): tipward (+z) x ventral (+x) = +y.
+# The morphology code (PLATE_INDEX_TO_SIDE, mvm_tap_* site names) has sinistral and dextral the other way round.
+CORNERS = ["ventral_sinistral", "ventral_dextral", "dorsal_dextral", "dorsal_sinistral"]
 
 # Raster resolution used to compute the 2D silhouettes (metres per pixel).
 SILHOUETTE_RESOLUTION = 0.00025
@@ -170,7 +172,7 @@ def tap_label(
         key: str,
         xy: np.ndarray
         ) -> str:
-    side = "sinistral" if xy[1] > 0 else "dextral"
+    side = "dextral" if xy[1] > 0 else "sinistral"
     if kind == "intermediate":
         return f"hole {key}"
     if kind == "ghost":
@@ -299,7 +301,7 @@ def build_catalog(
             "num_segments": num_segments,
             "segment_spacing": float(model.body("segment_1").pos[2]),
             "corners": CORNERS,
-            "axes": {"ventral": [1, 0], "dorsal": [-1, 0], "sinistral": [0, 1], "dextral": [0, -1]},
+            "axes": {"ventral": [1, 0], "dorsal": [-1, 0], "dextral": [0, 1], "sinistral": [0, -1]},
             "mesh_files": mesh_files,
             "defaults": defaults,
             "segments": segments

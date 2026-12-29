@@ -53,16 +53,16 @@ test("every preset file validates against the catalog with zero errors and match
 
 test("HM span 4 preset reproduces the paper's routing", () => {
   const cfg = loadPreset("hm_span4_paper.json");
-  const dex = cfg.tendons.find((t) => t.name === "hm_dextral");
   const sin = cfg.tendons.find((t) => t.name === "hm_sinistral");
-  assert.deepEqual(dex.path, [
+  const dex = cfg.tendons.find((t) => t.name === "hm_dextral");
+  assert.deepEqual(sin.path, [
     "segment_6_plate_1_ghost_hm_tap_b",
     "segment_7_plate_0_intermediate_hm_tap_9",
     "segment_8_plate_0_intermediate_hm_tap_5",
     "segment_9_plate_0_intermediate_hm_tap_0",
     "segment_10_plate_0_end_hm_tap",
   ]);
-  assert.deepEqual(sin.path, [
+  assert.deepEqual(dex.path, [
     "segment_6_plate_1_ghost_hm_tap_a",
     "segment_7_plate_1_intermediate_hm_tap_9",
     "segment_8_plate_1_intermediate_hm_tap_5",
@@ -75,11 +75,11 @@ test("HM span 4 preset reproduces the paper's routing", () => {
 
 test("fork preset branches from the segment-8 point through segment 9 hole 0 to the segment 10 corner", () => {
   const cfg = loadPreset("hm_fork_5_9_10.json");
-  const dex = cfg.tendons.find((t) => t.name === "hm_dextral");
-  assert.equal(dex.path.length, 5);
-  assert.equal(dex.branches.length, 1);
-  assert.equal(pointInfo(dex.path[dex.branches[0].from], catalog, cfg).segment, 8);
-  assert.deepEqual(dex.branches[0].path, ["segment_9_plate_0_intermediate_hm_tap_0", "segment_10_plate_0_end_hm_tap"]);
+  const sin = cfg.tendons.find((t) => t.name === "hm_sinistral");
+  assert.equal(sin.path.length, 5);
+  assert.equal(sin.branches.length, 1);
+  assert.equal(pointInfo(sin.path[sin.branches[0].from], catalog, cfg).segment, 8);
+  assert.deepEqual(sin.branches[0].path, ["segment_9_plate_0_intermediate_hm_tap_0", "segment_10_plate_0_end_hm_tap"]);
 });
 
 test("MVM chain: one position-controlled tendon per joint and side", () => {
@@ -91,6 +91,7 @@ test("MVM chain: one position-controlled tendon per joint and side", () => {
     const [a, b] = t.path.map((id) => pointInfo(id, catalog, cfg));
     assert.equal(b.segment, a.segment + 1);
     assert.equal(a.kind, "mvm");
+    assert.equal(a.xy[1] > 0, t.group === "mvm_dextral", "dextral is at +y, whatever the tap id says");
   }
 });
 
@@ -147,7 +148,7 @@ test("pointInfo and describeTendon", () => {
   assert.equal(info.label, "midline hole b");
   assert.equal(pointInfo("missing", catalog, cfg), null);
   const d = describeTendon(cfg.tendons[0], catalog, cfg);
-  assert.equal(d, "starts seg 5 (midline hole b) → 3 via points → ends seg 9 (corner); branch at seg 8 → 1 via point → ends seg 10 (corner)");
+  assert.equal(d, "starts seg 5 (midline hole a) → 3 via points → ends seg 9 (corner); branch at seg 8 → 1 via point → ends seg 10 (corner)");
   assert.equal(describeTendon({ path: [] }, catalog, cfg), "no points yet");
 });
 
@@ -166,16 +167,16 @@ test("mirrorTendon maps dextral HM taps onto the sinistral ones (and back)", () 
   assert.equal(mirrorTendon(dex, catalog, cfg).tendon.name, "hm_sinistral_2");
   // MVM holes mirror onto each other too.
   const mvm = loadPreset("mvm_chain.json").tendons[0];
-  assert.deepEqual(mirrorTendon(mvm, catalog, newConfig()).tendon.path, mvm.path.map((id) => id.replace("dextral", "sinistral")));
+  assert.deepEqual(mirrorTendon(mvm, catalog, newConfig()).tendon.path, mvm.path.map((id) => id.replace("sinistral", "dextral")));
 });
 
 test("mirroring free points creates mirrored free points on the mirrored plate", () => {
   let c = newConfig();
   c.free_points.push({ id: "free_1", segment: 4, plate: 0, xy: [0.031, -0.02] });
-  c = addTendon(c, newTendon(c, { name: "x_dextral", path: ["segment_3_plate_0_end_hm_tap", "free_1"] }));
-  const r = addMirroredTendon(c, "x_dextral", catalog);
-  assert.equal(r.name, "x_sinistral");
-  const t = r.config.tendons.find((tt) => tt.name === "x_sinistral");
+  c = addTendon(c, newTendon(c, { name: "x_sinistral", path: ["segment_3_plate_0_end_hm_tap", "free_1"] }));
+  const r = addMirroredTendon(c, "x_sinistral", catalog);
+  assert.equal(r.name, "x_dextral");
+  const t = r.config.tendons.find((tt) => tt.name === "x_dextral");
   assert.equal(t.path[0], "segment_3_plate_1_end_hm_tap");
   const fp = r.config.free_points.find((f) => f.id === t.path[1]);
   assert.ok(fp && fp.id !== "free_1");
@@ -201,7 +202,7 @@ test("plate hit-testing uses the even-odd rule", () => {
   assert.equal(pointInPolygons([12, 5], square), false);
   // Every tap sits on its own plate (except where the catalog marks it otherwise, none expected for holes).
   const p = plateAt(catalog, 6, [0.031, -0.02]);
-  assert.equal(p.corner, "ventral_dextral");
+  assert.equal(p.corner, "ventral_sinistral");
   assert.equal(plateAt(catalog, 6, [0.0, 0.0]), null);
 });
 
@@ -210,5 +211,14 @@ test("hmPath builds dorsal routes from catalog geometry", () => {
   const segs = path.map((id) => pointInfo(id, catalog, null).segment);
   assert.deepEqual(segs, [3, 4, 5, 6]);
   assert.equal(pointInfo(path[0], catalog, null).kind, "ghost");
-  assert.ok(pointInfo(path[0], catalog, null).xy[1] < 0, "dextral ghost hole is at -y");
+  assert.ok(pointInfo(path[0], catalog, null).xy[1] > 0, "dextral ghost hole is at +y");
+});
+
+test("sides are anatomical: tipward (+z) x ventral (+x) = the animal's right (dextral)", () => {
+  const [vx, vy] = catalog.axes.ventral;
+  assert.deepEqual(catalog.axes.dextral.map((v) => v + 0), [-vy + 0, vx]);
+  for (const seg of catalog.segments) for (const p of seg.plates) {
+    const end = p.taps.find((t) => t.kind === "end");
+    assert.equal(p.corner, `${end.xy[0] > 0 ? "ventral" : "dorsal"}_${end.xy[1] > 0 ? "dextral" : "sinistral"}`);
+  }
 });

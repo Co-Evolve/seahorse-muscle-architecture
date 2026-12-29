@@ -45,12 +45,13 @@ need it), never opened as `file://`.
 
 * Segment `i` = body `segment_{i}`; its moving frame is body `segment_{i}_vertebrae`
   ("segment frame"). Segment 0 is welded to the world. Segment spacing 0.032 m along +z.
-* Segment frame axes: **+x = ventral**, −x = dorsal, **+y = sinistral**, **−y = dextral**, +z = towards tail tip.
-  (Verified from the vertebra strut sites and the HM plate corners. NB: the body named
-  `..._connector_dextral_body` sits at +y; ignore that name.)
+* Segment frame axes: **+x = ventral**, −x = dorsal, **+y = dextral**, **−y = sinistral**, +z = towards tail tip.
+  (Right-handed frame: tipward × ventral = the animal's right = +y. NB: the morphology code has the two
+  sides swapped: `PLATE_INDEX_TO_SIDE`, the strut names and the `..._mvm_tap_{sinistral|dextral}` ids.
+  Those ids are kept because saved configs use them; never derive a side from an id, use `corner` or `xy`.)
 * Each segment has 4 plates (`segment_{i}_plate_{p}`, children of the segment frame,
-  rest pose = identity). Plate index → corner: 0 `ventral_dextral`, 1 `ventral_sinistral`,
-  2 `dorsal_sinistral`, 3 `dorsal_dextral`. Plates glide in x/y (slide joints
+  rest pose = identity). Plate index → corner: 0 `ventral_sinistral`, 1 `ventral_dextral`,
+  2 `dorsal_dextral`, 3 `dorsal_sinistral`. Plates glide in x/y (slide joints
   `segment_{i}_plate_{p}_{x|y}_axis`), coupled to neighbouring segments by equality constraints.
 * Vertebral joints (segments 1..n-1): `segment_{i}_vertebrae_vertebrae_joint_{pitch|roll|yaw}` (hinges).
   pitch = about y (ventral/dorsal flexion), roll = about x (lateral bending), yaw = about z (axial twist).
@@ -65,8 +66,8 @@ need it), never opened as `file://`.
   "format": "seahorse-catalog", "version": 1,
   "num_segments": 11,
   "segment_spacing": 0.032,
-  "corners": ["ventral_dextral", "ventral_sinistral", "dorsal_sinistral", "dorsal_dextral"],
-  "axes": {"ventral": [1,0], "dorsal": [-1,0], "sinistral": [0,1], "dextral": [0,-1]},
+  "corners": ["ventral_sinistral", "ventral_dextral", "dorsal_dextral", "dorsal_sinistral"],
+  "axes": {"ventral": [1,0], "dorsal": [-1,0], "dextral": [0,1], "sinistral": [0,-1]},
   "mesh_files": ["vertebrae-<sha>.stl", ...],      // every file base.xml references
   "defaults": {                                        // values in base.xml, see "params"
     "vertebra": {"pitch_stiffness": .., "pitch_damping": .., "pitch_range_deg": ..,
@@ -83,7 +84,7 @@ need it), never opened as `file://`.
       "vertebra_outline": [[[x,y], ...], ...],   // polygons, segment frame, metres
       "plates": [
         {
-          "index": 0, "corner": "ventral_dextral",
+          "index": 0, "corner": "ventral_sinistral",
           "body": "segment_0_plate_0",           // body that free-point sites are added to
           "outline": [[[x,y], ...], ...],        // silhouette polygons (projection on xy), segment frame
           "free_site_z": [z_proximal, z_distal], // local z (in `body` frame) for the two sites of a free point
@@ -231,7 +232,7 @@ export class SliceEditor {
 ### Measurement (returned by `Simulation.measure()`)
 
 Angles in degrees. For frames A (parent) and B, with B's z-axis expressed in A: `v = R_A^T z_B`:
-`ventral = atan2(v.x, v.z)` (+ = towards ventral), `lateral = atan2(-v.y, hypot(v.x, v.z))` (+ = towards dextral, i.e. −y; = asin(−v.y), stable beyond 90° of ventral bend),
+`ventral = atan2(v.x, v.z)` (+ = towards ventral), `lateral = atan2(-v.y, hypot(v.x, v.z))` (+ = towards sinistral, i.e. −y; = asin(−v.y), stable beyond 90° of ventral bend),
 `bend = acos(v.z)`; `twist` = rotation of B's x-axis about B's z relative to A (signed).
 
 ```jsonc

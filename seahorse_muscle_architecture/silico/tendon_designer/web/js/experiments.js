@@ -447,13 +447,13 @@ export class ExperimentsView {
           : `Both need a similar total tendon excursion (${fmt(A.exc, 1)} mm vs ${fmt(B.exc, 1)} mm).`);
       }
       const lat = Math.max(Math.abs(A.lateral), Math.abs(B.lateral));
-      if (lat >= 1) lines.push(`Sideways bending: A ${fmt(A.lateral)}°, B ${fmt(B.lateral)}° (positive = dextral).`);
+      if (lat >= 1) lines.push(`Sideways bending: A ${fmt(A.lateral)}°, B ${fmt(B.lateral)}° (positive = sinistral).`);
       lines.push(`Largest ${ax} torque: A ${fmt(A.peakTq, 2)} N·mm at segment ${A.peakSeg ?? "–"}, B ${fmt(B.peakTq, 2)} N·mm at segment ${B.peakSeg ?? "–"}.`);
       if (Number.isFinite(A.perN) && Number.isFinite(B.perN)) {
         lines.push(`Per newton of tendon force, B produces ${fmt(B.perN, 1)} N·mm of ${ax} torque summed over all joints, A ${fmt(A.perN, 1)} N·mm (${B.perN >= A.perN ? "B uses force more effectively" : "A uses force more effectively"}).`);
       }
     } else {
-      lines.push(`At ${actTxt}, the tip bends ${fmt(A.ventral)}° ventrally and ${fmt(A.lateral)}° sideways (positive = dextral), and moves ${fmt(A.distance, 1)} mm.`);
+      lines.push(`At ${actTxt}, the tip bends ${fmt(A.ventral)}° ventrally and ${fmt(A.lateral)}° sideways (positive = sinistral), and moves ${fmt(A.distance, 1)} mm.`);
       lines.push(`The driven tendons shorten ${fmt(A.exc, 1)} mm in total and pull with ${fmt(A.force, 2)} N in total.`);
       lines.push(`Largest ${ax} torque: ${fmt(A.peakTq, 2)} N·mm at the joint of segment ${A.peakSeg ?? "–"}. Per newton of tendon force that is ${fmt(A.perN, 1)} N·mm summed over all joints.`);
     }
@@ -463,7 +463,7 @@ export class ExperimentsView {
     // metric table
     const rows = [
       ["Tip ventral angle", "°", (m) => fmt(m.ventral, 1)],
-      ["Tip lateral angle (dextral +)", "°", (m) => fmt(m.lateral, 1)],
+      ["Tip lateral angle (sinistral +)", "°", (m) => fmt(m.lateral, 1)],
       ["Tip displacement", "mm", (m) => fmt(m.distance, 1)],
       ["Total tendon excursion", "mm", (m) => fmt(m.exc, 2)],
       ["Total tendon force", "N", (m) => fmt(m.force, 2)],

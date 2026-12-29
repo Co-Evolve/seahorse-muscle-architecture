@@ -868,7 +868,7 @@ function renderReadout(m) {
       h("div", { class: "hero-value" }, h("span", { class: "hero-num" }, "0.0"), h("span", { class: "hero-unit" }, "°")));
     const stats = h("div", { class: "stats" });
     const mk = (label, tip) => { const v = h("strong", {}); stats.append(h("div", { class: "stat", tip }, h("span", { class: "stat-label" }, label), v)); return v; };
-    const sLat = mk("Lateral", "Sideways bend of the tip; positive = towards dextral");
+    const sLat = mk("Lateral", "Sideways bend of the tip; positive = towards sinistral, negative = towards dextral");
     const sTw = mk("Twist", "Rotation of the tip around the tail axis");
     const sDist = mk("Tip moved", "Straight-line distance the tip moved from its rest position");
     const tbl = h("table", { class: "readout-table" },

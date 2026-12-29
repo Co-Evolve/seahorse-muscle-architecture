@@ -19,7 +19,7 @@
         "type": "motor",
         "max_force": 10
       },
-      "path": ["segment_6_plate_1_ghost_hm_tap_b", "segment_7_plate_0_intermediate_hm_tap_9", "segment_8_plate_0_intermediate_hm_tap_5", "segment_9_plate_0_intermediate_hm_tap_0", "segment_10_plate_0_end_hm_tap"],
+      "path": ["segment_6_plate_1_ghost_hm_tap_a", "segment_7_plate_1_intermediate_hm_tap_9", "segment_8_plate_1_intermediate_hm_tap_5", "segment_9_plate_1_intermediate_hm_tap_0", "segment_10_plate_1_end_hm_tap"],
       "branches": []
     },
     {
@@ -33,7 +33,7 @@
         "type": "motor",
         "max_force": 10
       },
-      "path": ["segment_6_plate_1_ghost_hm_tap_a", "segment_7_plate_1_intermediate_hm_tap_9", "segment_8_plate_1_intermediate_hm_tap_5", "segment_9_plate_1_intermediate_hm_tap_0", "segment_10_plate_1_end_hm_tap"],
+      "path": ["segment_6_plate_1_ghost_hm_tap_b", "segment_7_plate_0_intermediate_hm_tap_9", "segment_8_plate_0_intermediate_hm_tap_5", "segment_9_plate_0_intermediate_hm_tap_0", "segment_10_plate_0_end_hm_tap"],
       "branches": []
     },
     {
@@ -49,7 +49,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_0_plate_1_mvm_tap_dextral", "segment_1_plate_1_mvm_tap_dextral"],
+      "path": ["segment_0_plate_1_mvm_tap_sinistral", "segment_1_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -65,7 +65,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_1_plate_1_mvm_tap_dextral", "segment_2_plate_1_mvm_tap_dextral"],
+      "path": ["segment_1_plate_1_mvm_tap_sinistral", "segment_2_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -81,7 +81,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_2_plate_1_mvm_tap_dextral", "segment_3_plate_1_mvm_tap_dextral"],
+      "path": ["segment_2_plate_1_mvm_tap_sinistral", "segment_3_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -97,7 +97,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_3_plate_1_mvm_tap_dextral", "segment_4_plate_1_mvm_tap_dextral"],
+      "path": ["segment_3_plate_1_mvm_tap_sinistral", "segment_4_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -113,7 +113,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_4_plate_1_mvm_tap_dextral", "segment_5_plate_1_mvm_tap_dextral"],
+      "path": ["segment_4_plate_1_mvm_tap_sinistral", "segment_5_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -129,7 +129,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_5_plate_1_mvm_tap_dextral", "segment_6_plate_1_mvm_tap_dextral"],
+      "path": ["segment_5_plate_1_mvm_tap_sinistral", "segment_6_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -145,7 +145,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_6_plate_1_mvm_tap_dextral", "segment_7_plate_1_mvm_tap_dextral"],
+      "path": ["segment_6_plate_1_mvm_tap_sinistral", "segment_7_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -161,7 +161,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_7_plate_1_mvm_tap_dextral", "segment_8_plate_1_mvm_tap_dextral"],
+      "path": ["segment_7_plate_1_mvm_tap_sinistral", "segment_8_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -177,7 +177,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_8_plate_1_mvm_tap_dextral", "segment_9_plate_1_mvm_tap_dextral"],
+      "path": ["segment_8_plate_1_mvm_tap_sinistral", "segment_9_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -193,7 +193,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_9_plate_1_mvm_tap_dextral", "segment_10_plate_1_mvm_tap_dextral"],
+      "path": ["segment_9_plate_1_mvm_tap_sinistral", "segment_10_plate_1_mvm_tap_sinistral"],
       "branches": []
     },
     {
@@ -209,7 +209,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_0_plate_1_mvm_tap_sinistral", "segment_1_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_0_plate_1_mvm_tap_dextral", "segment_1_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -225,7 +225,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_1_plate_1_mvm_tap_sinistral", "segment_2_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_1_plate_1_mvm_tap_dextral", "segment_2_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -241,7 +241,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_2_plate_1_mvm_tap_sinistral", "segment_3_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_2_plate_1_mvm_tap_dextral", "segment_3_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -257,7 +257,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_3_plate_1_mvm_tap_sinistral", "segment_4_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_3_plate_1_mvm_tap_dextral", "segment_4_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -273,7 +273,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_4_plate_1_mvm_tap_sinistral", "segment_5_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_4_plate_1_mvm_tap_dextral", "segment_5_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -289,7 +289,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_5_plate_1_mvm_tap_sinistral", "segment_6_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_5_plate_1_mvm_tap_dextral", "segment_6_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -305,7 +305,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_6_plate_1_mvm_tap_sinistral", "segment_7_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_6_plate_1_mvm_tap_dextral", "segment_7_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -321,7 +321,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_7_plate_1_mvm_tap_sinistral", "segment_8_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_7_plate_1_mvm_tap_dextral", "segment_8_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -337,7 +337,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_8_plate_1_mvm_tap_sinistral", "segment_9_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_8_plate_1_mvm_tap_dextral", "segment_9_plate_1_mvm_tap_dextral"],
       "branches": []
     },
     {
@@ -353,7 +353,7 @@
         "max_force": 1000,
         "max_strain": 0.26
       },
-      "path": ["segment_9_plate_1_mvm_tap_sinistral", "segment_10_plate_1_mvm_tap_sinistral"],
+      "path": ["segment_9_plate_1_mvm_tap_dextral", "segment_10_plate_1_mvm_tap_dextral"],
       "branches": []
     }
   ]
